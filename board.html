@@ -255,7 +255,7 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     }
 
     function renderVisits() {
-        if (!state.visits.length) {
+        if (!state.visits.length && !state.best.length) {
             $('visits').innerHTML = '<p class="empty">لسه مفيش زيارات مسجلة.</p>';
             return;
         }
