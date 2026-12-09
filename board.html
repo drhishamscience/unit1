@@ -87,6 +87,12 @@ tr.dup td { color: #93a1b6; }
     font-size: 13px; font-weight: 800; padding: 12px 14px; border-radius: 16px;
     border: 3px solid #ffb3b3; background: #fff3f3; color: #a3323a;
 }
+.confirmbox {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    margin-top: 10px; padding: 12px 14px; border: 3px solid #ffb3b3; border-radius: 16px;
+    background: #fff6f6;
+}
+.confirmbox span { font-size: 13px; font-weight: 800; color: #a3323a; }
 .foot { font-size: 11px; font-weight: 700; color: #7d8ea8; text-align: center; line-height: 1.8; }
 details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b4f6d; }
 </style>
@@ -132,6 +138,7 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
                 <button class="btn btn--danger" id="clear" type="button">مسح كل النتايج</button>
                 <button class="btn btn--ghost" id="forget" type="button">امسح المفتاح من الجهاز</button>
             </div>
+            <div id="clearConfirm"></div>
         </div>
 
         <div id="banner"></div>
@@ -147,6 +154,8 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     var LESSON_ORDER = ['table', 'matter', 'bonds'];
     var key = '';
     var state = { locks: {}, rows: [], best: [] };
+    var pending = null;
+    var clearPending = false;
 
     function $(id) { return document.getElementById(id); }
 
@@ -215,15 +224,38 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         var html = '';
         LESSON_ORDER.forEach(function (id) {
             var open = state.locks[id] === true;
+            var asking = pending && pending.lesson === id;
+            var action = '';
+            if (asking) {
+                action = '<small class="ask">' + (pending.state === 'open'
+                    ? 'تفتح ' + LESSON_NAMES[id] + '؟ الطلبة هيقدروا يدخلوا الامتحان والأنشطة.'
+                    : 'تقفل ' + LESSON_NAMES[id] + '؟ مش هيعرفوا يدخلوا الامتحان ولا الأنشطة.') + '</small>' +
+                    '<div class="tools"><button class="btn btn--main" type="button" data-confirm="1">أيوه</button>' +
+                    '<button class="btn btn--ghost" type="button" data-cancel="1">إلغاء</button></div>';
+            } else {
+                action = '<div><button class="btn ' + (open ? '' : 'btn--main') + '" type="button" data-lesson="' + id + '" data-state="' + (open ? 'closed' : 'open') + '">' +
+                    (open ? 'اقفل الدرس' : 'افتح الدرس') + '</button></div>';
+            }
             html += '<div class="lock">' +
                 '<div class="lock-top"><span class="lock-name">' + LESSON_NAMES[id] + '</span>' +
                 '<span class="chip ' + (open ? 'chip--open' : 'chip--shut') + '">' + (open ? 'مفتوح' : 'مقفول') + '</span></div>' +
                 '<small>' + (open ? 'الطلبة بيدخلوا الامتحان والأنشطة.' : 'الامتحان والأنشطة مقفولين على الطلبة.') + '</small>' +
-                '<div><button class="btn ' + (open ? '' : 'btn--main') + '" type="button" data-lesson="' + id + '" data-state="' + (open ? 'closed' : 'open') + '">' +
-                (open ? 'اقفل الدرس' : 'افتح الدرس') + '</button></div>' +
+                action +
                 '</div>';
         });
         $('locks').innerHTML = html;
+    }
+
+    function renderClear() {
+        $('clearConfirm').innerHTML = clearPending
+            ? '<div class="confirmbox"><span>هتمسح كل النتايج المسجلة نهائي، مفيش رجوع.</span>' +
+              '<button class="btn btn--danger" type="button" id="clearYes">أيوه امسح</button>' +
+              '<button class="btn btn--ghost" type="button" id="clearNo">إلغاء</button></div>'
+            : '';
+        if (clearPending) {
+            $('clearYes').addEventListener('click', doClear);
+            $('clearNo').addEventListener('click', function () { clearPending = false; renderClear(); });
+        }
     }
 
     function renderBest() {
@@ -312,31 +344,43 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     $('forget').addEventListener('click', forgetKey);
 
     $('locks').addEventListener('click', function (event) {
-        var button = event.target.closest('button[data-lesson]');
-        if (!button) return;
-        var lesson = button.getAttribute('data-lesson');
-        var next = button.getAttribute('data-state');
-        var question = next === 'open'
-            ? 'تفتح ' + LESSON_NAMES[lesson] + '؟ الطلبة هيقدروا يدخلوا الامتحان والأنشطة.'
-            : 'تقفل ' + LESSON_NAMES[lesson] + '؟ مش هيعرفوا يدخلوا الامتحان ولا الأنشطة.';
-        if (!window.confirm(question)) return;
-        button.disabled = true;
+        var pick = event.target.closest('button[data-lesson]');
+        var cancel = event.target.closest('button[data-cancel]');
+        var confirmButton = event.target.closest('button[data-confirm]');
+        if (pick) {
+            pending = { lesson: pick.getAttribute('data-lesson'), state: pick.getAttribute('data-state') };
+            renderLocks();
+            return;
+        }
+        if (cancel) {
+            pending = null;
+            renderLocks();
+            return;
+        }
+        if (!confirmButton || !pending) return;
+        var lesson = pending.lesson;
+        var next = pending.state;
+        confirmButton.disabled = true;
         fetch(API + '?view=lock&lesson=' + encodeURIComponent(lesson) + '&state=' + next + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
             .then(function () { return api('?view=locks'); })
             .then(function (locks) {
+                pending = null;
                 state.locks = locks || {};
                 renderLocks();
-                banner(next === 'open' ? 'الدرس اتفتح. الطالب اللي عنده الصفحة مفتوحة محتاج يعمل تحديث.' : 'الدرس اتقفل.');
+                banner(next === 'open'
+                    ? 'الدرس اتفتح للطلبة. الطالب اللي عنده الصفحة مفتوحة محتاج يعمل تحديث.'
+                    : 'الدرس اتقفل.');
             })
             .catch(function () {
-                button.disabled = false;
+                confirmButton.disabled = false;
                 banner('مش عارفين نغيّر حالة الدرس. جرّب تاني.');
             });
     });
 
-    $('clear').addEventListener('click', function () {
-        if (!window.confirm('هتمسح كل النتايج المسجلة نهائي. متأكد؟')) return;
-        if (!window.confirm('آخر تأكيد: مسح كل المحاولات؟ مفيش رجوع.')) return;
+    function doClear() {
+        clearPending = false;
+        renderClear();
+        banner('بنمسح…');
         fetch(API, {
             method: 'POST',
             mode: 'no-cors',
@@ -345,9 +389,14 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         })
             .then(function () {
                 banner('اتبعت طلب المسح. بنحدّث…');
-                window.setTimeout(load, 1200);
+                window.setTimeout(load, 1500);
             })
             .catch(function () { banner('المسح ما اتبعتش. جرّب تاني.'); });
+    }
+
+    $('clear').addEventListener('click', function () {
+        clearPending = true;
+        renderClear();
     });
 
     key = readKey();
