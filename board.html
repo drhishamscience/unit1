@@ -361,15 +361,20 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         var lesson = pending.lesson;
         var next = pending.state;
         confirmButton.disabled = true;
-        fetch(API + '?view=lock&lesson=' + encodeURIComponent(lesson) + '&state=' + next + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
+        // رد التغيير بيرجع صفحة HTML من غير CORS، فبنبعته no-cors ونتأكد من الحالة بعده.
+        fetch(API + '?view=lock&lesson=' + encodeURIComponent(lesson) + '&state=' + next + '&key=' + encodeURIComponent(key), { cache: 'no-store', mode: 'no-cors' })
+            .then(function () { return new Promise(function (done) { window.setTimeout(done, 700); }); })
             .then(function () { return api('?view=locks'); })
             .then(function (locks) {
                 pending = null;
                 state.locks = locks || {};
                 renderLocks();
-                banner(next === 'open'
-                    ? 'الدرس اتفتح للطلبة. الطالب اللي عنده الصفحة مفتوحة محتاج يعمل تحديث.'
-                    : 'الدرس اتقفل.');
+                var ok = state.locks[lesson] === (next === 'open');
+                banner(ok
+                    ? (next === 'open'
+                        ? 'الدرس اتفتح للطلبة. الطالب اللي عنده الصفحة مفتوحة محتاج يعمل تحديث.'
+                        : 'الدرس اتقفل.')
+                    : 'السيرفر مرحبش بالتغيير. جرّب تاني.');
             })
             .catch(function () {
                 confirmButton.disabled = false;
