@@ -122,6 +122,11 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         </div>
 
         <div class="card">
+            <h2>الزيارات <span>— كل اسم دخل المنصة</span></h2>
+            <div class="tblwrap" id="visits"></div>
+        </div>
+
+        <div class="card">
             <h2>الترتيب</h2>
             <div class="tblwrap" id="best"></div>
         </div>
@@ -136,6 +141,7 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
             <div class="tools">
                 <a class="btn" id="csv1" href="#" target="_blank" rel="noopener">CSV كل المحاولات</a>
                 <a class="btn" id="csv2" href="#" target="_blank" rel="noopener">CSV الترتيب</a>
+                <button class="btn" id="clearVisits" type="button">مسح الزيارات</button>
                 <button class="btn btn--danger" id="clear" type="button">مسح كل النتايج</button>
                 <button class="btn btn--ghost" id="forget" type="button">امسح المفتاح من الجهاز</button>
             </div>
@@ -154,9 +160,9 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     var LESSON_NAMES = { table: 'الدرس الثاني: الجدول الدوري', matter: 'الدرس الثالث: المادة وخصائصها', bonds: 'الدرس الرابع: الروابط الكيميائية' };
     var LESSON_ORDER = ['table', 'matter', 'bonds'];
     var key = '';
-    var state = { locks: {}, rows: [], best: [] };
+    var state = { locks: {}, rows: [], best: [], visits: [] };
     var pending = null;
-    var clearPending = false;
+    var clearPending = '';
 
     function $(id) { return document.getElementById(id); }
 
@@ -218,7 +224,8 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         $('stats').innerHTML =
             '<div class="stat"><b>' + state.rows.length + '</b><span>محاولة</span></div>' +
             '<div class="stat"><b>' + students + '</b><span>طالب</span></div>' +
-            '<div class="stat"><b>' + avg + '</b><span>متوسط الدرجات</span></div>';
+            '<div class="stat"><b>' + avg + '</b><span>متوسط الدرجات</span></div>' +
+            '<div class="stat"><b>' + state.visits.length + '</b><span>زيارة (أسماء)</span></div>';
     }
 
     function renderLocks() {
@@ -247,15 +254,39 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         $('locks').innerHTML = html;
     }
 
+    function renderVisits() {
+        if (!state.visits.length) {
+            $('visits').innerHTML = '<p class="empty">لسه مفيش زيارات مسجلة.</p>';
+            return;
+        }
+        var took = {};
+        state.rows.forEach(function (row) { took[String(row.name || '').trim()] = true; });
+        var html = '<table><thead><tr><th>الاسم</th><th>آخر زيارة</th><th>عدد الزيارات</th><th>الجهاز</th><th>الحالة</th></tr></thead><tbody>';
+        state.visits.forEach(function (item) {
+            var done = took[String(item.name || '').trim()] === true;
+            html += '<tr><td class="name">' + esc(item.name) + '</td>' +
+                '<td>' + esc(item.last) + '</td>' +
+                '<td>' + num(item.count) + '</td>' +
+                '<td>' + esc(item.device || '') + '</td>' +
+                '<td>' + (done
+                    ? '<span class="chip chip--open">عمل امتحان</span>'
+                    : '<span class="chip chip--shut">لسه ماعملش امتحان</span>') + '</td></tr>';
+        });
+        $('visits').innerHTML = html + '</tbody></table>';
+    }
+
     function renderClear() {
+        var message = clearPending === 'visits'
+            ? 'هتمسح كل الزيارات المسجلة. النتايج مش هتتأثر.'
+            : 'هتمسح كل النتايج والزيارات نهائي، مفيش رجوع.';
         $('clearConfirm').innerHTML = clearPending
-            ? '<div class="confirmbox"><span>هتمسح كل النتايج المسجلة نهائي، مفيش رجوع.</span>' +
+            ? '<div class="confirmbox"><span>' + message + '</span>' +
               '<button class="btn btn--danger" type="button" id="clearYes">أيوه امسح</button>' +
               '<button class="btn btn--ghost" type="button" id="clearNo">إلغاء</button></div>'
             : '';
         if (clearPending) {
             $('clearYes').addEventListener('click', doClear);
-            $('clearNo').addEventListener('click', function () { clearPending = false; renderClear(); });
+            $('clearNo').addEventListener('click', function () { clearPending = ''; renderClear(); });
         }
     }
 
@@ -314,16 +345,18 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         if (!key) { render(); return; }
         render();
         banner('');
-        Promise.all([api('?view=json'), api('?view=locks')])
+        Promise.all([api('?view=json'), api('?view=locks'), api('?view=visits')])
             .then(function (results) {
                 var data = results[0] || {};
                 state.rows = data.rows || [];
                 state.best = data.best || [];
                 state.locks = results[1] || {};
+                state.visits = (results[2] && results[2].visits) || [];
                 renderStats();
                 renderLocks();
                 renderBest();
                 renderRows();
+                renderVisits();
             })
             .catch(function () {
                 banner('مش عارفين نوصل للسيرفر دلوقتي. جرّب «تحديث» تاني، ولو فضلت المشكلة استخدم اللوحة القديمة.');
@@ -383,14 +416,15 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     });
 
     function doClear() {
-        clearPending = false;
+        var visitsOnly = clearPending === 'visits';
+        clearPending = '';
         renderClear();
         banner('بنمسح…');
         fetch(API, {
             method: 'POST',
             mode: 'no-cors',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ key: key, clear: true, all: true })
+            body: JSON.stringify(visitsOnly ? { key: key, clear: true, visits: true } : { key: key, clear: true, all: true })
         })
             .then(function () {
                 banner('اتبعت طلب المسح. بنحدّث…');
@@ -400,7 +434,12 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     }
 
     $('clear').addEventListener('click', function () {
-        clearPending = true;
+        clearPending = 'all';
+        renderClear();
+    });
+
+    $('clearVisits').addEventListener('click', function () {
+        clearPending = 'visits';
         renderClear();
     });
 
