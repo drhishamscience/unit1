@@ -260,7 +260,9 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
             return;
         }
         var took = {};
+        var seen = {};
         state.rows.forEach(function (row) { took[String(row.name || '').trim()] = true; });
+        state.visits.forEach(function (item) { seen[String(item.name || '').trim()] = true; });
         var html = '<table><thead><tr><th>الاسم</th><th>آخر زيارة</th><th>عدد الزيارات</th><th>الجهاز</th><th>الحالة</th></tr></thead><tbody>';
         state.visits.forEach(function (item) {
             var done = took[String(item.name || '').trim()] === true;
@@ -271,6 +273,16 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
                 '<td>' + (done
                     ? '<span class="chip chip--open">عمل امتحان</span>'
                     : '<span class="chip chip--shut">لسه ماعملش امتحان</span>') + '</td></tr>';
+        });
+        // طلبة دخلوا قبل ما نضيف الزيارات: بيظهروا هنا من نتايجهم بدل ما يختفوا.
+        state.best.forEach(function (row) {
+            var who = String(row.name || '').trim();
+            if (!who || seen[who]) return;
+            html += '<tr class="dup"><td class="name">' + esc(who) + '</td>' +
+                '<td>' + esc(row.last || '') + '</td>' +
+                '<td>—</td>' +
+                '<td>—</td>' +
+                '<td><span class="chip chip--open">عمل امتحان</span> <small>زيارة مش مسجلة</small></td></tr>';
         });
         $('visits').innerHTML = html + '</tbody></table>';
     }
