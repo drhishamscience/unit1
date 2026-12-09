@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f1f6fd">
+<title>لوحة النتايج — د. هشام</title>
+<style>
+:root {
+    --ink: #12233d;
+    --blue: #4aa8ff;
+    --teal: #2fb8a3;
+    --violet: #7c5cff;
+    --amber: #ffc93c;
+    --line: #dbe4f2;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+    background: linear-gradient(180deg, #eef4fd 0%, #f7faff 40%, #ffffff 100%);
+    color: var(--ink);
+    font-family: 'Tajawal', 'Baloo Bhaijaan 2', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    min-height: 100vh;
+    padding: 16px 14px 40px;
+}
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    padding: 12px 16px; border: 3px solid var(--ink); border-radius: 22px;
+    background: #fff; box-shadow: 0 6px 0 var(--ink);
+}
+.brand { font-weight: 800; font-size: 19px; }
+.brand small { display: block; font-size: 10px; letter-spacing: 1px; color: #6b7f9c; font-weight: 700; }
+.crumb { font-size: 12px; font-weight: 800; color: #3b4f6d; margin-inline-start: auto; }
+.btn {
+    font-family: inherit; font-weight: 800; font-size: 13px; cursor: pointer;
+    padding: 9px 16px; border-radius: 999px; border: 3px solid var(--ink);
+    background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--ink);
+    text-decoration: none; display: inline-block;
+}
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn--main { background: var(--blue); color: #fff; }
+.btn--danger { background: #ff6b6b; color: #fff; }
+.btn--ghost { box-shadow: none; border-style: dashed; border-color: #9fb0c9; color: #43587a; }
+.card {
+    background: #fff; border: 3px solid var(--ink); border-radius: 24px;
+    padding: 16px; box-shadow: 0 6px 0 var(--ink);
+}
+.card h2 { margin: 0 0 12px; font-size: 18px; }
+.card h2 span { font-size: 12px; color: #6b7f9c; font-weight: 700; }
+.gate { display: flex; flex-direction: column; gap: 12px; }
+.gate input {
+    font-family: inherit; font-size: 15px; font-weight: 700; padding: 12px 14px;
+    border: 3px solid var(--ink); border-radius: 16px; background: #fff; color: var(--ink);
+}
+.gate p { margin: 0; font-size: 13px; line-height: 1.8; color: #3b4f6d; font-weight: 600; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat {
+    background: #fff; border: 3px solid var(--ink); border-radius: 20px; padding: 12px 14px;
+    box-shadow: 0 5px 0 var(--ink);
+}
+.stat b { display: block; font-size: 26px; line-height: 1.2; }
+.stat span { font-size: 11px; font-weight: 800; color: #6b7f9c; }
+.locks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.lock {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 14px;
+    border: 3px solid var(--ink); border-radius: 20px; background: #fff; box-shadow: 0 5px 0 var(--ink);
+}
+.lock-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.lock-name { font-size: 14px; font-weight: 800; }
+.chip {
+    font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; border: 2px solid;
+}
+.chip--open { background: #e3f7f2; border-color: var(--teal); color: #0f7a5a; }
+.chip--shut { background: #eef1f7; border-color: #9fb0c9; color: #43587a; }
+.lock small { font-size: 11px; color: #6b7f9c; font-weight: 700; line-height: 1.6; }
+.tools { display: flex; flex-wrap: wrap; gap: 10px; }
+.tblwrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { padding: 8px 6px; text-align: start; border-bottom: 2px solid var(--line); white-space: nowrap; }
+th { font-size: 11px; color: #6b7f9c; font-weight: 800; }
+td.name { font-weight: 800; }
+tr.dup td { color: #93a1b6; }
+.medal { font-weight: 800; }
+.empty { font-size: 13px; font-weight: 700; color: #6b7f9c; padding: 8px 0; }
+.banner {
+    font-size: 13px; font-weight: 800; padding: 12px 14px; border-radius: 16px;
+    border: 3px solid #ffb3b3; background: #fff3f3; color: #a3323a;
+}
+.foot { font-size: 11px; font-weight: 700; color: #7d8ea8; text-align: center; line-height: 1.8; }
+details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b4f6d; }
+</style>
+</head>
+<body>
+<div class="wrap">
+    <div class="bar">
+        <span class="brand">د. هشام<small>DR. HISHAM</small></span>
+        <span class="crumb">لوحة نتايج الوحدة الأولى</span>
+        <button class="btn" id="refresh" type="button">تحديث</button>
+    </div>
+
+    <div class="card gate" id="gate" hidden>
+        <h2>مفتاح اللوحة</h2>
+        <p>اللوحة دي بتقرا النتايج من سيرفر المنصة. المفتاح مش محفوظ في الملف نفسه، بيتبعت في آخر اللينك بعد <code>#</code> أو بتكتبه هنا مرة واحدة.</p>
+        <input id="key" type="password" placeholder="اكتب المفتاح" autocomplete="off">
+        <div><button class="btn btn--main" id="unlock" type="button">افتح اللوحة</button></div>
+    </div>
+
+    <div id="main" hidden>
+        <div class="stats" id="stats"></div>
+
+        <div class="card">
+            <h2>مفاتيح الدروس <span>— مفتاح واحد لكل درس: الامتحان وأنشطته مع بعض</span></h2>
+            <div class="locks" id="locks"></div>
+        </div>
+
+        <div class="card">
+            <h2>الترتيب</h2>
+            <div class="tblwrap" id="best"></div>
+        </div>
+
+        <div class="card">
+            <h2>كل المحاولات</h2>
+            <div class="tblwrap" id="rows"></div>
+        </div>
+
+        <div class="card">
+            <h2>أدوات</h2>
+            <div class="tools">
+                <a class="btn" id="csv1" href="#" target="_blank" rel="noopener">CSV كل المحاولات</a>
+                <a class="btn" id="csv2" href="#" target="_blank" rel="noopener">CSV الترتيب</a>
+                <button class="btn btn--danger" id="clear" type="button">مسح كل النتايج</button>
+                <button class="btn btn--ghost" id="forget" type="button">امسح المفتاح من الجهاز</button>
+            </div>
+        </div>
+
+        <div id="banner"></div>
+        <p class="foot">المنصة: علوم الصف الأول الإعدادي — الترم الأول — الوحدة الأولى «المادة».</p>
+    </div>
+</div>
+
+<script>
+(function () {
+    var API = 'https://script.google.com/macros/s/AKfycbwURIh5OFD5nV6IHO89h6gHHTBxKAUX79edNVlXO9tRnvPVjlsXifSDqpc-ry5GGZp_/exec';
+    var STORE = 'unit1-board-key.v1';
+    var LESSON_NAMES = { table: 'الدرس الثاني: الجدول الدوري', matter: 'الدرس الثالث: المادة وخصائصها', bonds: 'الدرس الرابع: الروابط الكيميائية' };
+    var LESSON_ORDER = ['table', 'matter', 'bonds'];
+    var key = '';
+    var state = { locks: {}, rows: [], best: [] };
+
+    function $(id) { return document.getElementById(id); }
+
+    function readKey() {
+        var hash = String(location.hash || '').replace(/^#/, '');
+        if (hash) {
+            var parts = hash.split('&');
+            for (var i = 0; i < parts.length; i++) {
+                var pair = parts[i].split('=');
+                if (pair[0] === 'k' || pair[0] === 'key') {
+                    var value = decodeURIComponent(pair.slice(1).join('='));
+                    if (value) { saveKey(value); return value; }
+                }
+            }
+        }
+        try { return window.localStorage.getItem(STORE) || ''; } catch (e) { return ''; }
+    }
+
+    function saveKey(value) {
+        try { window.localStorage.setItem(STORE, value); } catch (e) { /* ignore */ }
+    }
+
+    function forgetKey() {
+        try { window.localStorage.removeItem(STORE); } catch (e) { /* ignore */ }
+        key = '';
+        location.hash = '';
+        render();
+    }
+
+    function api(path) {
+        return fetch(API + path + (path.indexOf('?') >= 0 ? '&' : '?') + 'key=' + encodeURIComponent(key), { cache: 'no-store' })
+            .then(function (res) { return res.text(); })
+            .then(function (text) { return JSON.parse(text); });
+    }
+
+    function banner(message) {
+        $('banner').innerHTML = message ? '<div class="banner">' + message + '</div>' : '';
+    }
+
+    function render() {
+        var locked = !key;
+        $('gate').hidden = !locked;
+        $('main').hidden = locked;
+        if (locked) { $('key').value = ''; return; }
+        $('csv1').href = API + '?view=csv&key=' + encodeURIComponent(key);
+        $('csv2').href = API + '?view=csv&kind=best&key=' + encodeURIComponent(key);
+    }
+
+    function renderStats() {
+        var names = {};
+        state.best.forEach(function (row) { names[String(row.name || '').trim()] = 1; });
+        var students = Object.keys(names).length;
+        var avg = 0;
+        if (state.best.length) {
+            var sum = 0;
+            state.best.forEach(function (row) { sum += Number(row.score) || 0; });
+            avg = Math.round(sum / state.best.length);
+        }
+        $('stats').innerHTML =
+            '<div class="stat"><b>' + state.rows.length + '</b><span>محاولة</span></div>' +
+            '<div class="stat"><b>' + students + '</b><span>طالب</span></div>' +
+            '<div class="stat"><b>' + avg + '</b><span>متوسط الدرجات</span></div>';
+    }
+
+    function renderLocks() {
+        var html = '';
+        LESSON_ORDER.forEach(function (id) {
+            var open = state.locks[id] === true;
+            html += '<div class="lock">' +
+                '<div class="lock-top"><span class="lock-name">' + LESSON_NAMES[id] + '</span>' +
+                '<span class="chip ' + (open ? 'chip--open' : 'chip--shut') + '">' + (open ? 'مفتوح' : 'مقفول') + '</span></div>' +
+                '<small>' + (open ? 'الطلبة بيدخلوا الامتحان والأنشطة.' : 'الامتحان والأنشطة مقفولين على الطلبة.') + '</small>' +
+                '<div><button class="btn ' + (open ? '' : 'btn--main') + '" type="button" data-lesson="' + id + '" data-state="' + (open ? 'closed' : 'open') + '">' +
+                (open ? 'اقفل الدرس' : 'افتح الدرس') + '</button></div>' +
+                '</div>';
+        });
+        $('locks').innerHTML = html;
+    }
+
+    function renderBest() {
+        if (!state.best.length) { $('best').innerHTML = '<p class="empty">لسه مفيش نتايج.</p>'; return; }
+        var html = '<table><thead><tr><th>#</th><th>الاسم</th><th>الدرس</th><th>الدرجة</th><th>صح</th><th>المحاولات</th><th>آخر محاولة</th></tr></thead><tbody>';
+        state.best.forEach(function (row, index) {
+            html += '<tr><td class="medal">' + (index + 1) + '</td>' +
+                '<td class="name">' + esc(row.name) + '</td>' +
+                '<td>' + esc(shortLesson(row.lesson)) + '</td>' +
+                '<td><b>' + num(row.score) + '</b></td>' +
+                '<td>' + num(row.correct) + '/' + num(row.total) + '</td>' +
+                '<td>' + num(row.attempts) + '</td>' +
+                '<td>' + esc(row.last) + '</td></tr>';
+        });
+        $('best').innerHTML = html + '</tbody></table>';
+    }
+
+    function renderRows() {
+        if (!state.rows.length) { $('rows').innerHTML = '<p class="empty">لسه مفيش محاولات متسجلة.</p>'; return; }
+        var html = '<table><thead><tr><th>التاريخ</th><th>الاسم</th><th>الدرس</th><th>الدرجة</th><th>صح</th><th>النوع</th><th>المدة</th></tr></thead><tbody>';
+        state.rows.slice().reverse().forEach(function (row) {
+            html += '<tr class="' + (row.dup ? 'dup' : '') + '">' +
+                '<td>' + esc(row.ts) + '</td>' +
+                '<td class="name">' + esc(row.name) + '</td>' +
+                '<td>' + esc(shortLesson(row.lesson)) + '</td>' +
+                '<td><b>' + num(row.score) + '</b></td>' +
+                '<td>' + num(row.correct) + '/' + num(row.total) + '</td>' +
+                '<td>' + esc(row.mode) + '</td>' +
+                '<td>' + num(row.seconds) + ' ث</td></tr>';
+        });
+        $('rows').innerHTML = html + '</tbody></table>';
+    }
+
+    function shortLesson(title) {
+        var text = String(title || '');
+        if (text.indexOf('الأول') >= 0) return 'الأول';
+        if (text.indexOf('الثاني') >= 0) return 'الثاني';
+        if (text.indexOf('الثالث') >= 0) return 'الثالث';
+        if (text.indexOf('الرابع') >= 0) return 'الرابع';
+        return text;
+    }
+
+    function num(value) {
+        var n = Number(value);
+        return isNaN(n) ? '0' : String(n);
+    }
+
+    function esc(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, function (ch) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch];
+        });
+    }
+
+    function load() {
+        if (!key) { render(); return; }
+        render();
+        banner('');
+        Promise.all([api('?view=json'), api('?view=locks')])
+            .then(function (results) {
+                var data = results[0] || {};
+                state.rows = data.rows || [];
+                state.best = data.best || [];
+                state.locks = results[1] || {};
+                renderStats();
+                renderLocks();
+                renderBest();
+                renderRows();
+                if (data.lasterr) banner('آخر خطأ على السيرفر: ' + esc(data.lasterr));
+            })
+            .catch(function () {
+                banner('مش عارفين نوصل للسيرفر دلوقتي. جرّب «تحديث» تاني، ولو فضلت المشكلة استخدم اللوحة القديمة.');
+            });
+    }
+
+    $('unlock').addEventListener('click', function () {
+        var value = String($('key').value || '').trim();
+        if (!value) return;
+        key = value;
+        saveKey(key);
+        load();
+    });
+    $('key').addEventListener('keydown', function (event) {
+        if (event.key === 'Enter') $('unlock').click();
+    });
+    $('refresh').addEventListener('click', load);
+    $('forget').addEventListener('click', forgetKey);
+
+    $('locks').addEventListener('click', function (event) {
+        var button = event.target.closest('button[data-lesson]');
+        if (!button) return;
+        var lesson = button.getAttribute('data-lesson');
+        var next = button.getAttribute('data-state');
+        var question = next === 'open'
+            ? 'تفتح ' + LESSON_NAMES[lesson] + '؟ الطلبة هيقدروا يدخلوا الامتحان والأنشطة.'
+            : 'تقفل ' + LESSON_NAMES[lesson] + '؟ مش هيعرفوا يدخلوا الامتحان ولا الأنشطة.';
+        if (!window.confirm(question)) return;
+        button.disabled = true;
+        fetch(API + '?view=lock&lesson=' + encodeURIComponent(lesson) + '&state=' + next + '&key=' + encodeURIComponent(key), { cache: 'no-store' })
+            .then(function () { return api('?view=locks'); })
+            .then(function (locks) {
+                state.locks = locks || {};
+                renderLocks();
+                banner(next === 'open' ? 'الدرس اتفتح. الطالب اللي عنده الصفحة مفتوحة محتاج يعمل تحديث.' : 'الدرس اتقفل.');
+            })
+            .catch(function () {
+                button.disabled = false;
+                banner('مش عارفين نغيّر حالة الدرس. جرّب تاني.');
+            });
+    });
+
+    $('clear').addEventListener('click', function () {
+        if (!window.confirm('هتمسح كل النتايج المسجلة نهائي. متأكد؟')) return;
+        if (!window.confirm('آخر تأكيد: مسح كل المحاولات؟ مفيش رجوع.')) return;
+        fetch(API, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ key: key, clear: true, all: true })
+        })
+            .then(function () {
+                banner('اتبعت طلب المسح. بنحدّث…');
+                window.setTimeout(load, 1200);
+            })
+            .catch(function () { banner('المسح ما اتبعتش. جرّب تاني.'); });
+    });
+
+    key = readKey();
+    load();
+})();
+</script>
+</body>
+</html>
