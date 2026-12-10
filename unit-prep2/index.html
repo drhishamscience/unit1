@@ -656,6 +656,7 @@ function startQuiz(id){
     if(err||!d){S.quiz.state='error';render();return}
     if(!d.open){S.locks[l.id]=false;S.view='hub';render();return}
     var items=(d.items||[]).slice(0,10);
+    items.forEach(function(it){if(it&&it.options&&it.options.length>1){for(var k=it.options.length-1;k>0;k--){var j=Math.floor(Math.random()*(k+1));var tmp=it.options[k];it.options[k]=it.options[j];it.options[j]=tmp;}}});
     if(!items.length){S.quiz.state='error';render();return}
     S.quiz.items=items;S.quiz.state='ready';S.quiz.t0=Date.now();render();
     if(S.clock)clearInterval(S.clock);
