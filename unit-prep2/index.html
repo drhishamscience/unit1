@@ -171,6 +171,7 @@ table.t th,table.t td{border-bottom:2px solid rgba(18,35,61,.12);padding:8px 6px
 .en{margin-top:12px;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:clamp(13px,3.9vw,19px);letter-spacing:.34em;color:#d6eaff;opacity:0;animation:upIn .6s ease 2.15s forwards}
 .sub{margin-top:6px;font-size:clamp(11px,3.3vw,14px);font-weight:700;color:#8fb2d6;opacity:0;animation:upIn .6s ease 2.45s forwards}
 .hint{position:absolute;bottom:6%;font-size:12px;color:#6d86a6;opacity:0;animation:softIn .6s ease 2.85s forwards}
+.sndbtn{position:fixed;bottom:14px;left:14px;z-index:75;width:42px;height:42px;border-radius:50%;border:2px solid rgba(18,35,61,.18);background:#fff;font-size:18px;line-height:1;cursor:pointer;box-shadow:0 3px 0 rgba(18,35,61,.16);display:grid;place-items:center;padding:0}
 @keyframes skyIn{to{opacity:1}}
 @keyframes softIn{to{opacity:1}}
 @keyframes ghostIn{to{opacity:1}}
@@ -742,6 +743,87 @@ app.addEventListener('click',function(e){
 });
 app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='nm')enter()});
 
+/* sound (Web Audio, no files) */
+var SND=(function(){
+  var ctx=null,master=null,muted=false,nodes=[];
+  try{muted=localStorage.getItem('p2-mute')==='1'}catch(e){}
+  function ensure(){
+    if(ctx)return ctx;
+    try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;ctx=new AC();master=ctx.createGain();master.gain.value=0.5;master.connect(ctx.destination)}catch(e){ctx=null}
+    return ctx;
+  }
+  function t0(){return ctx?ctx.currentTime:0}
+  function track(n){nodes.push(n);return n}
+  function tone(freq,dur,type,vol,delay,slideTo){
+    var c=ensure();if(!c||muted)return;
+    try{
+      var t=t0()+(delay||0),o=c.createOscillator(),g=c.createGain();
+      o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
+      if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol||0.2,t+Math.min(0.04,dur*0.3));
+      g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+0.03);track(o);
+    }catch(e){}
+  }
+  function noise(dur,f0,f1,vol,delay){
+    var c=ensure();if(!c||muted)return;
+    try{
+      var len=Math.max(1,Math.floor(c.sampleRate*dur)),buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0),i;
+      for(i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+      var s=c.createBufferSource();s.buffer=buf;
+      var bp=c.createBiquadFilter();bp.type='lowpass';
+      var t=t0()+(delay||0);
+      bp.frequency.setValueAtTime(f0||300,t);bp.frequency.exponentialRampToValueAtTime(f1||2600,t+dur);
+      var g=c.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.18,t+dur*0.35);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+      s.connect(bp);bp.connect(g);g.connect(master);s.start(t);s.stop(t+dur);track(s);
+    }catch(e){}
+  }
+  function unlock(){
+    var c=ensure();if(!c)return false;
+    try{if(c.state==='suspended')c.resume()}catch(e){}
+    return true;
+  }
+  function chime(){
+    if(muted)return;
+    tone(880,0.5,'sine',0.18,0);tone(1320,0.45,'sine',0.09,0.02);tone(2637,0.16,'triangle',0.05,0.06);
+  }
+  function playIntro(){
+    if(muted)return;
+    unlock();
+    noise(0.5,240,3400,0.15,0);
+    for(var i=0;i<7;i++)tone(300+i*70,0.15,'sine',0.05,0.05+i*0.09,540+i*95);
+    tone(880,0.55,'sine',0.2,0.62);tone(1320,0.5,'sine',0.1,0.64);tone(2637,0.18,'triangle',0.05,0.68);
+    tone(196,0.9,'sine',0.07,0.95);
+  }
+  function stopAll(){for(var i=0;i<nodes.length;i++){try{nodes[i].stop(0)}catch(e){}}nodes=[]}
+  function isMuted(){return muted}
+  function setMuted(m){muted=!!m;try{localStorage.setItem('p2-mute',muted?'1':'0')}catch(e){}if(muted)stopAll()}
+  return {unlock:unlock,playIntro:playIntro,chime:chime,stopAll:stopAll,isMuted:isMuted,setMuted:setMuted};
+})();
+(function(){
+  var b=document.createElement('button');
+  b.id='sndbtn';b.className='sndbtn';b.type='button';
+  function paint(){b.textContent=SND.isMuted()?'\ud83d\udd07':'\ud83d\udd0a';b.setAttribute('aria-label',SND.isMuted()?'\u062a\u0634\u063a\u064a\u0644 \u0627\u0644\u0635\u0648\u062a':'\u0643\u062a\u0645 \u0627\u0644\u0635\u0648\u062a')}
+  paint();
+  b.addEventListener('click',function(e){
+    e.stopPropagation();
+    SND.setMuted(!SND.isMuted());paint();
+    if(!SND.isMuted()){SND.unlock();SND.chime()}
+  });
+  document.body.appendChild(b);
+})();
+(function(){
+  var armed=false;
+  function arm(){
+    if(armed)return;armed=true;
+    document.removeEventListener('pointerdown',arm,true);
+    if(SND.isMuted())return;
+    SND.unlock();
+    if(window.__p2introLive)SND.playIntro();else SND.chime();
+  }
+  document.addEventListener('pointerdown',arm,true);
+})();
 /* animated intro */
 (function(){
   var seen=false; try{seen=sessionStorage.getItem('p2-intro')==='1'}catch(e){}
@@ -770,8 +852,9 @@ app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.targe
     '<div class="sub">علوم — الصف الثاني الإعدادي — الوحدة الأولى</div>'+
     '<div class="hint">اضغط في أي مكان للتخطي</div></div>';
   document.body.appendChild(d);
+  window.__p2introLive=true;
   var done=false;
-  function go(){if(done)return;done=true;d.classList.add('gone');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},650)}
+  function go(){if(done)return;done=true;window.__p2introLive=false;SND.stopAll();d.classList.add('gone');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},650)}
   setTimeout(go,3700);
   d.addEventListener('click',go);
   d.addEventListener('touchstart',go,{passive:true});
