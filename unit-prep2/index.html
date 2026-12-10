@@ -73,7 +73,19 @@ h2.sec{margin:6px 0 0;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-wei
 svg.curve{width:100%;height:auto;display:block}
 .slider{width:100%;margin:6px 0}
 /* syringes */
-.syringes{display:flex;gap:14px;justify-content:space-around;align-items:flex-end;height:200px;margin:6px 0}
+.syringes{display:flex;gap:8px;justify-content:space-around;align-items:flex-end;margin:8px 0}
+.syrx{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1 1 0}
+.syrsvg{width:100%;max-width:96px;height:auto;display:block}
+.syrsvg .barrel{fill:rgba(232,245,255,.6);stroke:#12233d;stroke-width:3}
+.syrsvg .pad{fill:#12233d}
+.syrsvg .rod{fill:#9fb3cc;stroke:#12233d;stroke-width:2}
+.syrsvg .piston{fill:#2b3f5c;stroke:#12233d;stroke-width:2;transition:y .22s ease}
+.syrsvg .fill{opacity:.88;transition:y .22s ease,height .22s ease}
+.syrsvg .ticks line{stroke:rgba(18,35,61,.55);stroke-width:2}
+.syrsvg .nozzle{fill:#c8d6e6;stroke:#12233d;stroke-width:2}
+.syrsvg .cap{fill:#8fa6bf;stroke:#12233d;stroke-width:2}
+.syrsvg .needle{stroke:#12233d;stroke-width:2.5;stroke-linecap:round}
+.syrlbl{font-size:13px;font-weight:800}
 .syr{display:flex;flex-direction:column;align-items:center;gap:6px}
 .syr-body{width:52px;height:150px;border:3px solid var(--ink);border-radius:8px 8px 14px 14px;background:#fff;position:relative;overflow:hidden;display:flex;align-items:flex-end}
 .syr-fill{width:100%;height:100%;transition:height .4s ease}
@@ -245,28 +257,47 @@ states: [
    }},
   {id:'syringe', icon:'💉', title:'المحاقن الثلاثة', sub:'اضغط المكبس وشوف مين اللي حجمه بيقل (نشاط الكتاب)',
    mount:function(el){
-     el.innerHTML='<p class="para">في الكتاب: ثلاثة محاقن متماثلة فيها هواء وماء ورمل ناعم، بتضغط المكبس تدريجيًا. جرّب بنفسك:</p>'+
-       '<div class="syringes" id="sy"></div>'+
+     var mats=[{n:'هواء',c:'#7fd1ff',k:1},{n:'ماء',c:'#2fb6d6',k:0},{n:'رمل ناعم',c:'#c9a227',k:0}];
+     function svg(i,m){
+       var id='s'+i;
+       return '<div class="syrx"><svg viewBox="0 0 90 232" class="syrsvg" aria-label="'+m.n+'">'+
+         '<rect class="pad" x="18" y="6" width="54" height="10" rx="5"/>'+
+         '<rect class="rod" x="40" y="16" width="10" height="42" rx="3"/>'+
+         '<rect class="barrel" x="16" y="52" width="58" height="146" rx="9"/>'+
+         '<g class="ticks"><line x1="20" y1="74" x2="30" y2="74"/><line x1="20" y1="94" x2="35" y2="94"/>'+
+           '<line x1="20" y1="114" x2="30" y2="114"/><line x1="20" y1="134" x2="35" y2="134"/>'+
+           '<line x1="20" y1="154" x2="30" y2="154"/><line x1="20" y1="174" x2="35" y2="174"/></g>'+
+         '<rect class="fill" id="'+id+'f" x="19" y="68" width="52" height="127" rx="3" fill="'+m.c+'"/>'+
+         '<rect class="piston" id="'+id+'p" x="19" y="58" width="52" height="10" rx="3"/>'+
+         '<path class="nozzle" d="M33 198 L57 198 L50 210 L40 210 Z"/>'+
+         '<rect class="cap" x="39" y="210" width="12" height="6" rx="2"/>'+
+         '<line class="needle" x1="45" y1="216" x2="45" y2="226"/>'+
+         '</svg><div class="syrlbl">'+m.n+'</div></div>';
+     }
+     el.innerHTML='<p class="para">ثلاث محاقن متماثلة فيها هواء وماء ورمل ناعم، ومقفولة من الآخر. اضغط المكبس وشوف مين اللي حجمه بيقل:</p>'+
+       '<div class="syringes">'+mats.map(svg).join('')+'</div>'+
        '<input class="slider" id="syP" type="range" min="0" max="100" value="0">'+
-       '<p class="simnote" id="syNote">المكبس لسه ما اتحركش.</p>';
-     var data=[{n:'هواء',k:1,c:'#4aa8ff'},{n:'ماء',k:0,c:'#00b8a9'},{n:'رمل ناعم',k:0,c:'#c9a227'}];
-     var wrap=el.querySelector('#sy');
-     wrap.innerHTML=data.map(function(d,i){
-       return '<div class="syr"><div class="syr-body"><div class="syr-fill" id="f'+i+'" style="background:'+d.c+'"></div></div>'+
-         '<div class="syr-name">'+d.n+'</div></div>';
-     }).join('');
-     var note=el.querySelector('#syNote');
-     el.querySelector('#syP').addEventListener('input',function(){
-       var p=+this.value/100;
-       data.forEach(function(d,i){
-         var fill=el.querySelector('#f'+i);
-         var h=100-(d.k?p*70:0);
-         fill.style.height=h+'%';
+       '<div class="simbtns"><button class="simb" id="syMinus">− اسحب</button><button class="simb" id="syPlus">اضغط +</button></div>'+
+       '<p class="simnote" id="syNote">المكبس لسه ما اتحركش. جرّب تضغط.</p>';
+     var TOP=58, BOTTOM=195;
+     function paint(p){
+       mats.forEach(function(m,i){
+         var travel=m.k? p*96 : p*7;
+         var py=TOP+travel;
+         var pis=el.querySelector('#'+'s'+i+'p'); if(pis)pis.setAttribute('y',py.toFixed(1));
+         var f=el.querySelector('#'+'s'+i+'f');
+         if(f){f.setAttribute('y',(py+10).toFixed(1));f.setAttribute('height',Math.max(4,BOTTOM-(py+10)).toFixed(1))}
        });
-       note.textContent = p===0?'المكبس لسه ما اتحركش.'
-         : p<0.5?'الهواء حجمه بيقل… والماء والرمل زي ما هما.'
-         : 'النتيجة: الغاز بس هو اللي ينضغط. المسافات البينية الواسعة بين جزيئاته هي السبب، والماء والرمل ما بيتغيرش حجمهم.';
-     });
+       var note=el.querySelector('#syNote');
+       note.textContent = p<0.02?'المكبس لسه ما اتحركش. جرّب تضغط.'
+         : p<0.45?'في محقن الهواء المكبس بينزل والغاز بيقل حجمه… وفي الماء والرمل المكبس تقريبًا واقف.'
+         : 'النتيجة: الغاز هو اللي ينضغط لأن المسافات بين جزيئاته واسعة. الماء والرمل الناعم حجمهم ثابت والمكبس ما بينزلش.';
+     }
+     var sl=el.querySelector('#syP');
+     sl.addEventListener('input',function(){paint(+this.value/100)});
+     el.querySelector('#syPlus').addEventListener('click',function(){sl.value=Math.min(100,+sl.value+20);paint(+sl.value/100)});
+     el.querySelector('#syMinus').addEventListener('click',function(){sl.value=Math.max(0,+sl.value-20);paint(+sl.value/100)});
+     paint(0);
    }},
   {id:'diffusion', icon:'🧪', title:'الانتشار', sub:'بلورة برمنجنات في ماء بارد وسخن — نشاط الكتاب',
    mount:function(el){
