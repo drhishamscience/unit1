@@ -1107,17 +1107,8 @@ var SND=(function(){
   var seen=false; try{seen=sessionStorage.getItem('p2-intro')==='1'}catch(e){}
   if(seen)return;
   try{sessionStorage.setItem('p2-intro','1')}catch(e){}
-  var W=640,BASE=152;
+  var BASE=152,FS=104,GAP=8;
   var CH=[['D','liq'],['r','dot'],['.','atom'],['H','heat'],['i','tube'],['s','bub'],['h','ice'],['a','grn'],['m','lat']];
-  var ctx=null; try{ctx=document.createElement('canvas').getContext('2d')}catch(e){}
-  var FONT='800 108px "Baloo Bhaijaan 2", Tajawal, sans-serif';
-  if(ctx)ctx.font=FONT;
-  var gap=4,ws=[],xs=[],tot=0,i;
-  for(i=0;i<CH.length;i++){
-    var ww=(CH[i][0]==='.')?36:((ctx&&ctx.measureText)?ctx.measureText(CH[i][0]).width:64);
-    ws.push(ww); xs.push(tot); tot+=ww+gap;
-  }
-  var x0=(W-tot+gap)/2;
   var defs='<defs>'+
     '<linearGradient id="gLiq" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00e6c8"/><stop offset=".55" stop-color="#63c8ff"/><stop offset="1" stop-color="#eafcff"/></linearGradient>'+
     '<linearGradient id="gHeat" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e4572e"/><stop offset=".5" stop-color="#ffb703"/><stop offset="1" stop-color="#fff6c2"/></linearGradient>'+
@@ -1132,70 +1123,62 @@ var SND=(function(){
   '</defs>';
   var fillMap={liq:'url(#gLiq)',heat:'url(#gHeat)',ice:'url(#gFrost)',grn:'url(#gGrn)',dot:'url(#gPar)',bub:'url(#gLiq)',lat:'url(#gPar)',tube:'url(#gFrost)'};
   var patMap={dot:'url(#pDot)',lat:'url(#pLat)',ice:'url(#pIce)'};
-  var body='';
-  for(i=0;i<CH.length;i++){
-    var c=CH[i][0],k=CH[i][1],x=x0+xs[i],w=ws[i];
-    var tx=x.toFixed(1);
+  var groups='';
+  for(var i=0;i<CH.length;i++){
+    var c=CH[i][0],k=CH[i][1];
     if(k==='atom'){
-      var cx=x+18,cy=BASE-15;
-      body+='<g class="wmicon">'+
-        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="20" ry="8" fill="none" stroke="rgba(190,225,255,.9)" stroke-width="2.6"/>'+
-        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="20" ry="8" fill="none" stroke="rgba(190,225,255,.9)" stroke-width="2.6" transform="rotate(60 '+cx+' '+cy+')"/>'+
-        '<ellipse cx="'+cx+'" cy="'+cy+'" rx="20" ry="8" fill="none" stroke="rgba(190,225,255,.9)" stroke-width="2.6" transform="rotate(-60 '+cx+' '+cy+')"/>'+
-        '<circle cx="'+cx+'" cy="'+cy+'" r="5.4" fill="url(#gNuc)"/>'+
-        '<circle cx="'+(cx+20)+'" cy="'+cy+'" r="2.8" fill="#8fdcff"/>'+
-        '<circle cx="'+cx+'" cy="'+(cy-8)+'" r="2.2" fill="#bfe9ff"/>'+
-      '</g>';
+      groups+='<g class="wmL" data-i="'+i+'"><g class="wmicon">'+
+        '<ellipse cx="0" cy="'+(BASE-15)+'" rx="20" ry="8" fill="none" stroke="rgba(190,225,255,.9)" stroke-width="2.6"/>'+
+        '<ellipse cx="0" cy="'+(BASE-15)+'" rx="20" ry="8" fill="none" stroke="rgba(190,225,255,.9)" stroke-width="2.6" transform="rotate(60 0 '+(BASE-15)+')"/>'+
+        '<ellipse cx="0" cy="'+(BASE-15)+'" rx="20" ry="8" fill="none" stroke="rgba(190,225,255,.9)" stroke-width="2.6" transform="rotate(-60 0 '+(BASE-15)+')"/>'+
+        '<circle cx="0" cy="'+(BASE-15)+'" r="5.4" fill="url(#gNuc)"/>'+
+        '<circle cx="20" cy="'+(BASE-15)+'" r="2.8" fill="#8fdcff"/>'+
+      '</g></g>';
       continue;
     }
-    body+='<clipPath id="wc'+i+'"><text class="wmch" x="'+tx+'" y="'+BASE+'" text-anchor="start" direction="ltr">'+c+'</text></clipPath>';
-    var inner='<rect x="'+(x-8).toFixed(1)+'" y="30" width="'+(w+16).toFixed(1)+'" height="156" fill="'+fillMap[k]+'"/>';
-    if(patMap[k])inner+='<rect x="'+(x-8).toFixed(1)+'" y="30" width="'+(w+16).toFixed(1)+'" height="156" fill="'+patMap[k]+'"/>';
+    var txt='<text class="wmch" x="0" y="'+BASE+'" text-anchor="start" direction="ltr">'+c+'</text>';
+    var inner='<rect x="-10" y="26" width="150" height="160" fill="'+fillMap[k]+'"/>';
+    if(patMap[k])inner+='<rect x="-10" y="26" width="150" height="160" fill="'+patMap[k]+'"/>';
     if(k==='liq'){
-      for(var bi=0;bi<5;bi++){
-        var bx=(x+6+bi*(w/5)).toFixed(1),br=(3+bi%3);
-        inner+='<circle class="wmb" cx="'+bx+'" cy="'+BASE+'" r="'+br+'" fill="rgba(255,255,255,.92)" style="animation-delay:'+(bi*0.28).toFixed(2)+'s"/>';
+      for(var bi=0;bi<4;bi++){
+        inner+='<circle class="wmb" cx="'+(4+bi*11)+'" cy="'+BASE+'" r="'+(3+bi%3)+'" fill="rgba(255,255,255,.92)" style="animation-delay:'+(bi*0.28).toFixed(2)+'s"/>';
       }
-      inner+='<path class="wmfl" d="M'+(x+w*0.5).toFixed(1)+' '+BASE+' C'+(x+w*0.2).toFixed(1)+' '+(BASE-30)+' '+(x+w*0.42).toFixed(1)+' '+(BASE-52)+' '+(x+w*0.5).toFixed(1)+' '+(BASE-66)+' C'+(x+w*0.66).toFixed(1)+' '+(BASE-50)+' '+(x+w*0.86).toFixed(1)+' '+(BASE-26)+' '+(x+w*0.62).toFixed(1)+' '+BASE+' Z" fill="url(#gFire)"/>';
+      inner+='<path class="wmfl" d="M26 '+BASE+' C14 '+(BASE-30)+' 22 '+(BASE-52)+' 26 '+(BASE-66)+' C34 '+(BASE-50)+' 44 '+(BASE-26)+' 34 '+BASE+' Z" fill="url(#gFire)"/>';
     }
     if(k==='heat'){
-      var tcx=(x+w*0.30).toFixed(1);
-      inner+='<rect x="'+(x+w*0.30-5).toFixed(1)+'" y="58" width="10" height="'+(BASE-58)+'" rx="5" fill="rgba(255,255,255,.85)"/>'+
-        '<rect class="wmmerc" x="'+(x+w*0.30-3).toFixed(1)+'" y="'+(BASE-6)+'" width="6" height="0" rx="3" fill="#ff8a5c"/>'+
-        '<circle cx="'+tcx+'" cy="'+(BASE-2)+'" r="8" fill="url(#gFire)"/>';
+      inner+='<rect x="10" y="58" width="10" height="'+(BASE-58)+'" rx="5" fill="rgba(255,255,255,.85)"/>'+
+        '<rect class="wmmerc" x="12" y="'+(BASE-6)+'" width="6" height="0" rx="3" fill="#ff8a5c"/>'+
+        '<circle cx="15" cy="'+(BASE-2)+'" r="8" fill="url(#gFire)"/>';
     }
     if(k==='tube'){
-      var ttx=(x+w*0.36).toFixed(1);
-      inner+='<rect x="'+ttx+'" y="'+(BASE-64)+'" width="13" height="64" rx="6.5" fill="rgba(255,255,255,.75)" stroke="rgba(70,150,220,.55)" stroke-width="1.6"/>'+
-        '<rect class="wmtliq" x="'+(x+w*0.36+2).toFixed(1)+'" y="'+(BASE-16)+'" width="9" height="14" rx="4.5" fill="#37c8a6"/>'+
-        '<circle class="wmb" cx="'+(x+w*0.36+6.5).toFixed(1)+'" cy="'+(BASE-22)+'" r="2.6" fill="#eafcff"/>';
+      inner+='<rect x="12" y="'+(BASE-64)+'" width="13" height="64" rx="6.5" fill="rgba(255,255,255,.75)" stroke="rgba(70,150,220,.55)" stroke-width="1.6"/>'+
+        '<rect x="14" y="'+(BASE-16)+'" width="9" height="14" rx="4.5" fill="#37c8a6"/>'+
+        '<circle class="wmb" cx="18" cy="'+(BASE-22)+'" r="2.6" fill="#eafcff"/>';
     }
     if(k==='ice'){
-      var ix=(x+w*0.5).toFixed(1);
       inner+='<g class="wmicon" stroke="rgba(70,150,220,.55)" stroke-width="2" stroke-linecap="round">'+
-        '<line x1="'+ix+'" y1="'+(BASE-66)+'" x2="'+ix+'" y2="'+(BASE-8)+'"/>'+
-        '<line x1="'+(x+w*0.5-20).toFixed(1)+'" y1="'+(BASE-54)+'" x2="'+(x+w*0.5+20).toFixed(1)+'" y2="'+(BASE-20)+'"/>'+
-        '<line x1="'+(x+w*0.5+20).toFixed(1)+'" y1="'+(BASE-54)+'" x2="'+(x+w*0.5-20).toFixed(1)+'" y2="'+(BASE-20)+'"/>'+
+        '<line x1="18" y1="'+(BASE-66)+'" x2="18" y2="'+(BASE-8)+'"/>'+
+        '<line x1="0" y1="'+(BASE-54)+'" x2="36" y2="'+(BASE-20)+'"/>'+
+        '<line x1="36" y1="'+(BASE-54)+'" x2="0" y2="'+(BASE-20)+'"/>'+
       '</g>';
     }
     if(k==='grn'){
-      var fx=(x+w*0.5).toFixed(1);
-      inner+='<g class="wmicon" fill="rgba(255,255,255,.55)" stroke="rgba(12,120,90,.55)" stroke-width="1.8">'+
-        '<path d="M'+(x+w*0.5-5).toFixed(1)+' '+(BASE-62)+' h10 v14 l14 30 a8 8 0 0 1 -8 10 h-22 a8 8 0 0 1 -8 -10 z"/>'+
-      '</g>'+
-      '<circle class="wmb" cx="'+fx+'" cy="'+(BASE-10)+'" r="2.4" fill="rgba(255,255,255,.9)"/>';
+      inner+='<g class="wmicon" fill="rgba(255,255,255,.5)" stroke="rgba(12,120,90,.55)" stroke-width="1.8">'+
+        '<path d="M14 '+(BASE-62)+' h10 v14 l14 30 a8 8 0 0 1 -8 10 h-22 a8 8 0 0 1 -8 -10 z"/>'+
+      '</g>';
     }
     if(k==='bub'){
       for(var si=0;si<3;si++){
-        inner+='<circle class="wmb" cx="'+(x+7+si*(w/3)).toFixed(1)+'" cy="'+(BASE-4)+'" r="'+(2.6+si*0.7).toFixed(1)+'" fill="rgba(255,255,255,.9)" style="animation-delay:'+(si*0.33).toFixed(2)+'s"/>';
+        inner+='<circle class="wmb" cx="'+(6+si*9)+'" cy="'+(BASE-4)+'" r="'+(2.6+si*0.7).toFixed(1)+'" fill="rgba(255,255,255,.9)" style="animation-delay:'+(si*0.33).toFixed(2)+'s"/>';
       }
     }
-    body+='<g class="wmsci" clip-path="url(#wc'+i+')">'+inner+'</g>'+
-      '<text class="wmch wmout" x="'+tx+'" y="'+BASE+'" text-anchor="start" direction="ltr">'+c+'</text>';
+    groups+='<g class="wmL" data-i="'+i+'">'+
+      '<clipPath id="wc'+i+'">'+txt+'</clipPath>'+
+      '<g class="wmsci" clip-path="url(#wc'+i+')">'+inner+'</g>'+
+      txt.replace('class="wmch"','class="wmch wmout"')+
+    '</g>';
   }
-  var svg='<svg class="wm" viewBox="0 0 640 200" dir="ltr" aria-label="Dr. Hisham">'+defs+
-    '<text class="wmch wmglow" x="'+(x0-6).toFixed(1)+'" y="'+BASE+'" text-anchor="start" direction="ltr">Dr. Hisham</text>'+
-    body+'</svg>';
+  var svg='<svg class="wm" viewBox="0 0 640 200" dir="ltr" aria-label="Dr. Hisham" style="font-size:'+FS+'px">'+defs+groups+'</svg>';
   var d=document.createElement('div'); d.id='intro';
   d.innerHTML='<div class="sky"></div><div class="scn">'+
     '<div class="atomspin"><span class="orbit o1"></span><span class="orbit o2"></span><span class="orbit o3"></span>'+
@@ -1204,6 +1187,29 @@ var SND=(function(){
     '<div class="en">Science · Grade 8 · Unit 1</div>'+
     '<div class="hint">tap to skip</div></div>';
   document.body.appendChild(d);
+  var svgEl=d.querySelector('svg.wm');
+  var gs=[].slice.call(d.querySelectorAll('g.wmL'));
+  function relayout(){
+    var cur=0,w=[],i2;
+    for(i2=0;i2<gs.length;i2++){
+      var t=gs[i2].querySelector('text.wmch');
+      var tw=t?(t.getComputedTextLength?t.getComputedTextLength():0):0;
+      if(!tw||!isFinite(tw))tw=(CH[i2][0]==='.')?30:62;
+      w.push(tw);
+      gs[i2].setAttribute('transform','translate('+cur.toFixed(2)+',0)');
+      cur+=tw+GAP;
+    }
+    var total=cur-GAP;
+    var vw=Math.max(320,total+16);
+    svgEl.setAttribute('viewBox','-8 0 '+vw.toFixed(0)+' 200');
+    svgEl.setAttribute('width',vw.toFixed(0));
+    svgEl.setAttribute('height','200');
+    svgEl.style.width='min(92vw, '+Math.round(vw*1.3)+'px)';
+    svgEl.style.margin='0 auto';
+  }
+  relayout();
+  if(document.fonts&&document.fonts.ready){document.fonts.ready.then(relayout);}
+  setTimeout(relayout,120);
   window.__p2introLive=true;
   var done=false;
   function go(){if(done)return;done=true;window.__p2introLive=false;SND.stopAll();d.classList.add('gone');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},650)}
