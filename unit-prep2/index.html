@@ -173,11 +173,29 @@ table.t th,table.t td{border-bottom:2px solid rgba(18,35,61,.12);padding:8px 6px
 .flame{position:absolute;bottom:11%;left:50%;margin-left:-15px;width:30px;height:44px;opacity:0;animation:softIn .6s ease 1s forwards}
 .flame i{position:absolute;inset:0;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6c2,#ffb703 42%,#e4572e 74%,rgba(228,87,46,0) 80%);animation:flick .45s ease-in-out infinite alternate}
 .thermo{position:absolute;right:6%;top:17%;width:15px;height:44%;border:3px solid rgba(190,225,255,.55);border-radius:99px;overflow:hidden;opacity:0;animation:softIn .6s ease .45s forwards}
-.mercury{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#ff8a5c,#ffc93c);box-shadow:0 0 14px rgba(255,150,90,.95);animation:mercury 1.45s cubic-bezier(.3,.7,.3,1) .55s forwards}
+.mercury{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#ff8a5c,#ffc93c);box-shadow:0 0 14px rgba(255,150,90,.95);animation:mercury 1.35s cubic-bezier(.3,.7,.3,1) .45s forwards}
 .tbulb{position:absolute;right:calc(6% - 6px);top:calc(17% + 44%);width:27px;height:27px;border-radius:50%;background:radial-gradient(circle at 34% 34%,#ffe9a3,#e4572e);box-shadow:0 0 24px rgba(255,140,80,.9);opacity:0;animation:softIn .5s ease 2s forwards}
 .ice{position:absolute;left:5%;top:19%;width:62px;height:62px;opacity:0;animation:iceIn .55s ease 1.15s forwards,iceOut .8s ease 2.95s forwards}
 .ice svg{width:100%;height:100%;animation:spin 9s linear infinite}
 .markwrap{position:relative;z-index:3;display:grid;place-items:center;padding:0 6px}
+.mkwrap{position:relative;z-index:3;width:min(93vw,620px);display:grid;place-items:center}
+svg.mk{width:100%;height:auto;display:block;overflow:visible}
+.mkt{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:104px;letter-spacing:1px}
+.mkline{fill:none;stroke:rgba(190,225,255,.62);stroke-width:2.2;opacity:0;animation:mkIn .5s ease .18s forwards}
+.mkglow{fill:none;stroke:rgba(110,200,255,.30);stroke-width:11;opacity:0;animation:mkIn .9s ease 1.15s forwards}
+.mkfill{animation:mkFill 1.35s cubic-bezier(.2,.85,.25,1) .45s both}
+.mksurf{animation:mkFill 1.35s cubic-bezier(.2,.85,.25,1) .45s both,mkSurfOut .55s ease 1.95s forwards}
+.mkb{animation:mkBub 1.75s linear infinite}
+.mkp{animation:mkPar 1s ease-out both}
+.mkfl{transform-box:fill-box;transform-origin:50% 100%;animation:mkFlame .55s cubic-bezier(.2,.9,.2,1) 1.3s both,mkFlick .42s ease-in-out 1.9s infinite alternate}
+.mkfl2{animation-delay:1.45s,1.95s}
+@keyframes mkIn{to{opacity:1}}
+@keyframes mkFill{from{transform:translateY(212px)}to{transform:translateY(0)}}
+@keyframes mkSurfOut{to{opacity:0}}
+@keyframes mkBub{0%{transform:translateY(0) scale(.55);opacity:0}15%{opacity:.95}100%{transform:translateY(-235px) scale(1.12);opacity:0}}
+@keyframes mkPar{0%{transform:translate(var(--dx),var(--dy));opacity:0}25%{opacity:1}72%{opacity:.85}100%{transform:translate(0,0);opacity:0}}
+@keyframes mkFlame{from{transform:scale(.25,.25)}to{transform:scale(1,1)}}
+@keyframes mkFlick{to{transform:scale(1.09,.9)}}
 .mark{grid-area:1/1;margin:0;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:clamp(42px,13.5vw,82px);line-height:1.05;letter-spacing:1px;white-space:nowrap}
 .mark.ghost{color:transparent;-webkit-text-stroke:2px rgba(190,225,255,.45);opacity:0;animation:ghostIn .5s ease .2s forwards}
 .mark.fill{background:linear-gradient(180deg,#ffffff 0%,#cfeeff 42%,#63c8ff 72%,#00e6c8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;clip-path:inset(100% 0 0 0);animation:fillUp 1.2s cubic-bezier(.2,.85,.25,1) .5s forwards}
@@ -1076,7 +1094,24 @@ var SND=(function(){
   if(seen)return;
   try{sessionStorage.setItem('p2-intro','1')}catch(e){}
   var bub='';
-  for(var i=0;i<7;i++){var sz=6+Math.round(Math.random()*8);bub+='<span class="bub" style="left:'+(8+i*12)+'%;width:'+sz+'px;height:'+sz+'px;animation-delay:'+(0.55+i*0.16).toFixed(2)+'s"></span>'}
+  for(var bi=0;bi<12;bi++){var bx=150+Math.round(Math.random()*370),br=2.4+Math.random()*4.2;bub+='<circle class="mkb" cx="'+bx+'" cy="202" r="'+br.toFixed(1)+'" fill="rgba(234,252,255,.95)" style="animation-delay:'+(bi*0.17).toFixed(2)+'s"/>'}
+  var par='';
+  var PP=[[150,74],[196,150],[248,62],[302,172],[356,58],[412,164],[470,78],[508,146],[168,116],[276,126],[392,100],[458,132],[214,92],[330,150],[96,140],[548,112],[318,86],[252,156],[424,176],[142,60]];
+  for(var pi=0;pi<PP.length;pi++){var px=PP[pi][0],py=PP[pi][1];par+='<circle class="mkp" cx="'+px+'" cy="'+py+'" r="'+(2+(pi%3))+'" fill="#bfe9ff" style="--dx:'+Math.round((px-320)*0.9)+'px;--dy:'+Math.round((py-120)*0.9)+'px;animation-delay:'+(0.03*pi).toFixed(2)+'s"/>'}
+  var mk='<svg class="mk" viewBox="0 0 640 210" aria-hidden="true">'+
+    '<defs><linearGradient id="mkliq" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#00e6c8"/><stop offset=".52" stop-color="#63c8ff"/><stop offset="1" stop-color="#ffffff"/></linearGradient>'+
+    '<radialGradient id="mkfire"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffb703"/><stop offset="1" stop-color="#e4572e"/></radialGradient>'+
+    '<clipPath id="mkclip"><text class="mkt" x="320" y="150" text-anchor="middle">د. هشام</text></clipPath></defs>'+
+    '<g class="mkpar">'+par+'</g>'+
+    '<g clip-path="url(#mkclip)">'+
+      '<rect class="mkfill" x="0" y="0" width="640" height="210" fill="url(#mkliq)"/>'+
+      '<rect class="mksurf" x="0" y="0" width="640" height="3.5" fill="#eafffb"/>'+
+      '<path class="mkfl" d="M470 198 C448 168 466 148 473 122 C486 150 500 174 488 198 Z" fill="url(#mkfire)"/>'+
+      '<path class="mkfl mkfl2" d="M296 198 C280 174 292 158 297 138 C307 158 318 178 310 198 Z" fill="url(#mkfire)"/>'+
+      bub+'</g>'+
+    '<text class="mkt mkglow" x="320" y="150" text-anchor="middle">د. هشام</text>'+
+    '<text class="mkt mkline" x="320" y="150" text-anchor="middle">د. هشام</text>'+
+    '</svg>';
   var flake='<svg viewBox="0 0 100 100" fill="none" stroke="#bfe9ff" stroke-width="5" stroke-linecap="round">'+
     '<g><line x1="50" y1="8" x2="50" y2="92"/><line x1="14" y1="29" x2="86" y2="71"/><line x1="14" y1="71" x2="86" y2="29"/>'+
     '<line x1="50" y1="20" x2="40" y2="28"/><line x1="50" y1="20" x2="60" y2="28"/>'+
@@ -1089,11 +1124,9 @@ var SND=(function(){
   d.innerHTML='<div class="sky"></div><div class="scn">'+
     '<div class="atomspin"><span class="orbit o1"></span><span class="orbit o2"></span><span class="orbit o3"></span>'+
       '<span class="nuc"></span><span class="el e1"></span><span class="el e2"></span><span class="el e3"></span></div>'+
-    '<div class="beaker"><div class="liq"></div>'+bub+'</div>'+
-    '<div class="flame"><i></i></div>'+
     '<div class="thermo"><div class="mercury"></div></div><span class="tbulb"></span>'+
     '<div class="ice">'+flake+'</div>'+
-    '<div class="markwrap"><h1 class="mark ghost">د. هشام</h1><h1 class="mark fill">د. هشام</h1><span class="surface"></span></div>'+
+    '<div class="mkwrap">'+mk+'</div>'+
     '<div class="en">Dr. Hisham</div>'+
     '<div class="sub">علوم — الصف الثاني الإعدادي — الوحدة الأولى</div>'+
     '<div class="hint">اضغط في أي مكان للتخطي</div></div>';
