@@ -70,6 +70,8 @@ h2.sec{margin:6px 0 0;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-wei
 .simb{flex:1 1 80px;padding:9px 8px;border:2px solid var(--ink);border-radius:12px;background:#fff;font-family:inherit;font-weight:800;font-size:14px;cursor:pointer;color:var(--ink)}
 .simb.on{background:var(--coral);color:#fff}
 .simnote{margin:6px 0 0;font-size:13.5px;font-weight:700;color:#3b4f6d;line-height:1.6}
+.c3d{width:100%;height:250px;display:block;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(180deg,#f8fbff,#e7f1fb);touch-action:none;cursor:grab}
+.c3d:active{cursor:grabbing}
 svg.curve{width:100%;height:auto;display:block}
 .slider{width:100%;margin:6px 0}
 /* syringes */
@@ -561,6 +563,219 @@ function sortGame(el, items, cats, hint){
   });
   draw();
 }
+
+/* ===================== 3D scenes (canvas 2D projection, drag to rotate) ===================== */
+function E3(canvas){
+  var ctx=canvas.getContext('2d');
+  if(!ctx)return null;
+  var S={w:300,h:240,k:1},yaw=0.62,pitch=-0.36,drag=false,lx=0,ly=0,D=640;
+  function fit(){
+    var r=canvas.getBoundingClientRect();
+    var w=Math.max(200,r.width||300),h=Math.max(150,r.height||240);
+    var dpr=Math.min(2,window.devicePixelRatio||1);
+    if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    S.w=w;S.h=h;S.k=Math.min(w,h)/300;
+  }
+  function proj(p){
+    var cy=Math.cos(yaw),sy=Math.sin(yaw);
+    var x1=p.x*cy+p.z*sy, z1=-p.x*sy+p.z*cy;
+    var cp=Math.cos(pitch),sp=Math.sin(pitch);
+    var y1=p.y*cp-z1*sp, z2=p.y*sp+z1*cp;
+    var d=D/(D+z2);
+    return {x:S.w/2+x1*d*S.k,y:S.h/2+y1*d*S.k,s:d,z:z2};
+  }
+  function down(e){drag=true;lx=e.clientX;ly=e.clientY;if(canvas.setPointerCapture&&e.pointerId!=null){try{canvas.setPointerCapture(e.pointerId)}catch(x){}}}
+  function move(e){if(!drag)return;yaw+=(e.clientX-lx)*0.011;pitch=Math.max(-1.15,Math.min(1.15,pitch+(e.clientY-ly)*0.011));lx=e.clientX;ly=e.clientY;if(e.cancelable)e.preventDefault()}
+  function up(){drag=false}
+  canvas.addEventListener('pointerdown',down);
+  canvas.addEventListener('pointermove',move);
+  canvas.addEventListener('pointerup',up);
+  canvas.addEventListener('pointercancel',up);
+  canvas.addEventListener('pointerleave',up);
+  return {proj:proj,ctx:ctx,S:S,
+    start:function(frame){
+      var t0=performance.now();
+      (function loop(){
+        if(!canvas.isConnected)return;
+        fit();
+        if(!drag)yaw+=0.0035;
+        ctx.clearRect(0,0,S.w,S.h);
+        try{frame(ctx,proj,S,(performance.now()-t0)/1000)}catch(e){}
+        requestAnimationFrame(loop);
+      })();
+    }};
+}
+function l3(ctx,proj,a,b,style,w){
+  var A=proj(a),B=proj(b);
+  ctx.strokeStyle=style||'rgba(18,35,61,.3)';ctx.lineWidth=w||1.4;
+  ctx.beginPath();ctx.moveTo(A.x,A.y);ctx.lineTo(B.x,B.y);ctx.stroke();
+}
+function d3(ctx,proj,p,r,fill,alpha){
+  var P=proj(p),rr=Math.max(1.1,r*P.s);
+  ctx.globalAlpha=alpha==null?1:alpha;ctx.fillStyle=fill;
+  ctx.beginPath();ctx.arc(P.x,P.y,rr,0,6.2832);ctx.fill();ctx.globalAlpha=1;
+}
+function box3(ctx,proj,s,style){
+  var v=[[-s,-s,-s],[s,-s,-s],[s,s,-s],[-s,s,-s],[-s,-s,s],[s,-s,s],[s,s,s],[-s,s,s]];
+  var e=[[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+  for(var i=0;i<e.length;i++)l3(ctx,proj,v[e[i][0]],v[e[i][1]],style||'rgba(47,109,246,.3)',1.3);
+}
+function makeParticles(n,lim){
+  var a=[];for(var i=0;i<n;i++)a.push({x:(Math.random()*2-1)*lim,y:(Math.random()*2-1)*lim,z:(Math.random()*2-1)*lim,vx:(Math.random()-.5),vy:(Math.random()-.5),vz:(Math.random()-.5),bx:0,by:0,bz:0});
+  return a;
+}
+function lattice(ps,lim){
+  var k=0,step=(lim*1.6)/3.4;
+  for(var a=0;a<4;a++)for(var b=0;b<4;b++)for(var c=0;c<4;c++){
+    var p=ps[k++];if(!p)return;
+    p.bx=-lim*0.8+a*step;p.by=-lim*0.8+b*step;p.bz=-lim*0.8+c*step;
+  }
+}
+function stepParticles(ps,lim,mode,speed){
+  for(var i=0;i<ps.length;i++){
+    var p=ps[i];
+    if(mode==='solid'){
+      p.x=p.bx+Math.sin(performance.now()/380+i)*1.6;
+      p.y=p.by+Math.cos(performance.now()/420+i)*1.6;
+      p.z=p.bz+Math.sin(performance.now()/460+i*1.3)*1.6;
+    }else{
+      var lo=mode==='liquid'?lim*0.15:-lim*0.9;
+      p.x+=p.vx*speed;p.y+=p.vy*speed;p.z+=p.vz*speed;
+      if(p.x<-lim||p.x>lim){p.vx*=-1;p.x=Math.max(-lim,Math.min(lim,p.x))}
+      if(p.z<-lim||p.z>lim){p.vz*=-1;p.z=Math.max(-lim,Math.min(lim,p.z))}
+      if(p.y<lo||p.y>lim){p.vy*=-1;p.y=Math.max(lo,Math.min(lim,p.y))}
+    }
+  }
+}
+function paintParticles(ctx,proj,ps,r,color){
+  var arr=[];
+  for(var i=0;i<ps.length;i++)arr.push({p:ps[i],P:proj(ps[i])});
+  arr.sort(function(a,b){return b.P.z-a.P.z});
+  for(var j=0;j<arr.length;j++)d3(ctx,proj,arr[j].p,r,color,arr[j].P.s>0.85?1:0.8);
+}
+
+/* L1: 3D particle box */
+ACTS.states[0]={id:'particles',icon:'🧊',title:'صندوق الجسيمات 3D',sub:'دوّر الصندوق بإصبعك وشوف الجسيمات في الصلب والسائل والغاز',
+ mount:function(el){
+   el.innerHTML='<canvas class="c3d" id="c3"></canvas>'+
+     '<div class="simbtns"><button class="simb on" data-k="solid">صلب</button><button class="simb" data-k="liquid">سائل</button><button class="simb" data-k="gas">غاز</button></div>'+
+     '<p class="simnote" id="n3">اسحب بإصبعك لتدوير الصندوق. في الصلب الجسيمات متراصة وتهتز في مواضعها.</p>';
+   var cv=el.querySelector('#c3'),E=E3(cv),note=el.querySelector('#n3');
+   if(!E){el.innerHTML='<p class="simnote">جهازك مش بيدعم الرسم على الصفحة، جرّب متصفح تاني.</p>';return}
+   var lim=88,ps=makeParticles(64,lim);lattice(ps,lim);
+   var mode='solid';
+   function set(m){
+     mode=m;
+     ps.forEach(function(p){p.vx=(Math.random()-.5)*2.4;p.vy=(Math.random()-.5)*2.4;p.vz=(Math.random()-.5)*2.4});
+     note.textContent=m==='solid'?'في الصلب: الجسيمات متراصة في شبكة منتظمة وتهتز في مواضعها، فالشكل والحجم ثابتين.'
+       :m==='liquid'?'في السائل: الجسيمات قريبة لكن بتتحرك وتنزلق فوق بعض، فالسائل بياخد شكل الإناء بحجم ثابت.'
+       :'في الغاز: الجسيمات بعيدة وحرة تمامًا، فبتملأ الإناء وبينضغط بسهولة.';
+   }
+   el.querySelectorAll('.simb').forEach(function(b){b.addEventListener('click',function(){el.querySelectorAll('.simb').forEach(function(x){x.classList.remove('on')});b.classList.add('on');set(b.getAttribute('data-k'))})});
+   E.start(function(ctx,proj,S,t){
+     box3(ctx,proj,lim,'rgba(47,109,246,.26)');
+     stepParticles(ps,lim,mode,mode==='gas'?2.6:1.5);
+     paintParticles(ctx,proj,ps,3.4,mode==='solid'?'#2f6df6':(mode==='liquid'?'#00b8a9':'#4aa8ff'));
+   });
+ }};
+
+/* L2: 3D heat & cool box */
+ACTS.changes[1]={id:'heatcool',icon:'🔥',title:'سخّن وبرّد 3D',sub:'حرّك الحرارة وشوف الشبكة بتتكسر والجسيمات بتفك',
+ mount:function(el){
+   el.innerHTML='<canvas class="c3d" id="h3"></canvas>'+
+     '<input class="slider" id="hT" type="range" min="-20" max="120" value="20">'+
+     '<div class="simbtns"><button class="simb" id="hMinus">− برّد</button><button class="simb" id="hPlus">+ سخّن</button></div>'+
+     '<p class="simnote" id="hN">الماء عند 20°C — سائل. اسحب الصندوق لتدويره.</p>';
+   var cv=el.querySelector('#h3'),E=E3(cv),sl=el.querySelector('#hT'),note=el.querySelector('#hN');
+   if(!E){el.innerHTML='<p class="simnote">جهازك مش بيدعم الرسم على الصفحة.</p>';return}
+   var lim=84,ps=makeParticles(60,lim);lattice(ps,lim);
+   ps.forEach(function(p){p.vx=(Math.random()-.5)*2.2;p.vy=(Math.random()-.5)*2.2;p.vz=(Math.random()-.5)*2.2});
+   function mode(){var T=+sl.value;return T<=0?'solid':(T>=100?'gas':'liquid')}
+   function upd(){var T=+sl.value;note.textContent='الماء عند '+T+'°C — '+(T<=0?'صلب (الجسيمات مثبتة في الشبكة)':(T>=100?'غاز (الجسيمات حرة)':'سائل (الجسيمات بتنزلق)'));}
+   sl.addEventListener('input',upd);
+   el.querySelector('#hPlus').addEventListener('click',function(){sl.value=Math.min(120,+sl.value+10);upd()});
+   el.querySelector('#hMinus').addEventListener('click',function(){sl.value=Math.max(-20,+sl.value-10);upd()});
+   upd();
+   E.start(function(ctx,proj,S,t){
+     var T=+sl.value,m=mode();
+     var heat=Math.max(0,Math.min(1,(T+20)/140));
+     var edge='rgba('+Math.round(120+120*heat)+','+Math.round(160-60*heat)+',246,.4)';
+     box3(ctx,proj,lim,edge);
+     stepParticles(ps,lim,m,0.8+heat*3.2);
+     paintParticles(ctx,proj,ps,3.4,'hsl('+Math.round(210-160*heat)+',85%,58%)');
+   });
+ }};
+
+/* L3: 3D two blocks, same heat, different mass */
+ACTS.energy[1]={id:'mass',icon:'⚖️',title:'كتلتين في 3D',sub:'نفس الحرارة على كتلة صغيرة وكتلة كبيرة — دوّر وشوف',
+ mount:function(el){
+   el.innerHTML='<canvas class="c3d" id="m3"></canvas>'+
+     '<div class="simbtns"><button class="simb" id="mHeat">سخّن ١٠ ثوانٍ</button><button class="simb" id="mReset">إعادة</button></div>'+
+     '<p class="simnote" id="mN">الاتنين على 20°C. الكتلة الصغيرة (١٠٠ جم) هتسخن أسرع من الكبيرة (٢٠٠ جم). اسحب لتدوير الشكل.</p>';
+   var cv=el.querySelector('#m3'),E=E3(cv),note=el.querySelector('#mN');
+   if(!E){el.innerHTML='<p class="simnote">جهازك مش بيدعم الرسم على الصفحة.</p>';return}
+   var lim=52;
+   var A=makeParticles(24,lim),B=makeParticles(40,lim);
+   A.forEach(function(p){p.vx=(Math.random()-.5)*1.6;p.vy=(Math.random()-.5)*1.6;p.vz=(Math.random()-.5)*1.6});
+   B.forEach(function(p){p.vx=(Math.random()-.5)*1.6;p.vy=(Math.random()-.5)*1.6;p.vz=(Math.random()-.5)*1.6});
+   var tA=20,tB=20;
+   el.querySelector('#mHeat').addEventListener('click',function(){tA+=8;tB+=4;note.textContent='بعد نفس الزمن: الصغيرة '+tA+'°C والكبيرة '+tB+'°C — نفس الطاقة على كتلة أقل = ارتفاع أكبر في درجة الحرارة.'});
+   el.querySelector('#mReset').addEventListener('click',function(){tA=20;tB=20;note.textContent='رجّعنا الكتلتين لـ 20°C.'});
+   E.start(function(ctx,proj,S,t){
+     box3(ctx,proj,lim,'rgba(47,109,246,.18)');
+     var shA=proj({x:-lim*1.35,y:0,z:0}),shB=proj({x:lim*1.35,y:0,z:0});
+     ctx.globalAlpha=.9;
+     ctx.fillStyle='rgba(0,184,169,'+(0.10+Math.min(0.35,(tA-20)/120))+')';
+     ctx.beginPath();ctx.arc(shA.x,shA.y,lim*1.15*shA.s,0,6.2832);ctx.fill();
+     ctx.fillStyle='rgba(0,184,169,'+(0.10+Math.min(0.35,(tB-20)/120))+')';
+     ctx.beginPath();ctx.arc(shB.x,shB.y,lim*1.35*shB.s,0,6.2832);ctx.fill();
+     ctx.globalAlpha=1;
+     stepParticles(A,lim,'liquid',0.6+(tA-20)*0.05);
+     stepParticles(B,lim,'liquid',0.6+(tB-20)*0.05);
+     paintParticles(ctx,proj,A.map(function(p){return {x:p.x-lim*1.35,y:p.y,z:p.z}}),2.6,'#ffb703');
+     paintParticles(ctx,proj,B.map(function(p){return {x:p.x+lim*1.35,y:p.y,z:p.z}}),2.6,'#ffb703');
+   });
+ }};
+
+/* L4: 3D rods with heat flow */
+ACTS.transfer[1]={id:'rods',icon:'🥢',title:'ساقين في 3D',sub:'نحاس وحديد — شوف الحرارة ماشية جواهم (اسحب لتدوير)',
+ mount:function(el){
+   el.innerHTML='<canvas class="c3d" id="r3"></canvas>'+
+     '<div class="simbtns"><button class="simb" id="rGo">🔥 أشعل اللهب</button><button class="simb" id="rReset">إعادة</button></div>'+
+     '<p class="simnote" id="rN">اضغط «أشعل اللهب» وشوف الحرارة بتنتشر في الساقين. النحاس أسرع من الحديد.</p>';
+   var cv=el.querySelector('#r3'),E=E3(cv),note=el.querySelector('#rN');
+   if(!E){el.innerHTML='<p class="simnote">جهازك مش بيدعم الرسم على الصفحة.</p>';return}
+   var frontCu=0,frontFe=0,on=false,last=0;
+   el.querySelector('#rGo').addEventListener('click',function(){on=true;frontCu=0;frontFe=0;last=performance.now();note.textContent='الحرارة بتنتشر: النحاس بيسبق الحديد لأن توصيليته أعلى.'});
+   el.querySelector('#rReset').addEventListener('click',function(){on=false;frontCu=0;frontFe=0;note.textContent='اضغط «أشعل اللهب».'});
+   var len=150,segs=22;
+   function rod(ctx,proj,y,front,base){
+     for(var i=0;i<segs;i++){
+       var x0=-len+(2*len)*i/segs, x1=-len+(2*len)*(i+1)/segs;
+       var f=Math.max(0,Math.min(1,(front-i/segs)*3));
+       var col=f>0?'hsl('+Math.round(40-30*f)+','+Math.round(70+25*f)+'%,'+Math.round(52-18*f)+'%)':base;
+       l3(ctx,proj,{x:x0,y:y,z:0},{x:x1,y:y,z:0},col,Math.max(3,10*proj({x:x0,y:y,z:0}).s));
+     }
+     for(var j=0;j<3;j++){
+       var px=-len*0.55+j*(len*0.55);
+       var pinY=y-18+ (front> (px+len)/(2*len) ? 26 : 0);
+       d3(ctx,proj,{x:px,y:pinY,z:0},3.4,'#12233d');
+     }
+   }
+   E.start(function(ctx,proj,S,t){
+     if(on){frontCu=Math.min(1,frontCu+0.011);frontFe=Math.min(1,frontFe+0.0055)}
+     box3(ctx,proj,10,'rgba(0,0,0,0)');
+     rod(ctx,proj,-26,frontCu,'#c98b52');
+     rod(ctx,proj,26,frontFe,'#7d8b9c');
+     var f1=proj({x:-len,y:0,z:0});
+     ctx.globalAlpha=1;
+     d3(ctx,proj,{x:-len,y:0,z:0},7,'#e4572e',on?0.95:0.25);
+     ctx.fillStyle='rgba(18,35,61,.55)';ctx.font='bold 12px Tajawal,sans-serif';ctx.textAlign='center';
+     ctx.fillText('نحاس',proj({x:len*0.9,y:-26,z:0}).x,proj({x:len*0.9,y:-26,z:0}).y-14);
+     ctx.fillText('حديد',proj({x:len*0.9,y:26,z:0}).x,proj({x:len*0.9,y:26,z:0}).y-14);
+   });
+ }};
 
 var app=document.getElementById('app');
 var KEY={name:'p2-name',res:'p2-results',done:'p2-done-'};
