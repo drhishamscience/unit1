@@ -139,18 +139,52 @@ select.input{appearance:none}
 table.t{width:100%;border-collapse:collapse;font-size:14px}
 table.t th,table.t td{border-bottom:2px solid rgba(18,35,61,.12);padding:8px 6px;text-align:right}
 /* intro */
-#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,#1d3a6b,#0b1730 70%);transition:opacity .5s ease,visibility .5s ease}
+#intro{position:fixed;inset:0;z-index:60;overflow:hidden;background:radial-gradient(circle at 50% 42%,#16325e,#060b17 74%);transition:opacity .55s ease,visibility .55s ease}
 #intro.gone{opacity:0;visibility:hidden;pointer-events:none}
-.intro-in{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
-.intro-mark{font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:clamp(42px,13vw,74px);color:#fff;letter-spacing:1px;opacity:0;transform:scale(.7) rotate(-4deg);animation:markIn .9s cubic-bezier(.2,.9,.2,1) .15s forwards}
-.intro-line{width:0;height:5px;border-radius:99px;background:linear-gradient(90deg,var(--yellow),var(--mint));animation:lineIn .7s ease .9s forwards}
-.intro-sub{font-size:clamp(13px,3.6vw,17px);font-weight:800;color:#cfe0ff;opacity:0;animation:fadeIn .6s ease 1.2s forwards}
-.intro-orb{position:absolute;width:min(78vw,340px);height:min(78vw,340px);border:3px solid rgba(255,255,255,.18);border-radius:50%;animation:orbSpin 9s linear infinite}
-.intro-orb:after{content:"";position:absolute;top:-9px;left:50%;width:18px;height:18px;border-radius:50%;background:var(--yellow);box-shadow:0 0 22px var(--yellow)}
-@keyframes markIn{to{opacity:1;transform:scale(1) rotate(0)}}
-@keyframes lineIn{to{width:min(60vw,240px)}}
-@keyframes fadeIn{to{opacity:1}}
-@keyframes orbSpin{to{transform:rotate(360deg)}}
+.scn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.sky{position:absolute;inset:0;background:radial-gradient(circle at 50% 56%,rgba(74,168,255,.20),transparent 60%);opacity:0;animation:skyIn .5s ease forwards}
+.atomspin{position:absolute;width:min(86vw,430px);height:min(86vw,430px);display:grid;place-items:center;opacity:0;animation:softIn .8s ease .5s forwards;animation:softIn .8s ease .5s forwards,spin 16s linear infinite}
+.orbit{position:absolute;width:100%;height:42%;border:2px solid rgba(120,190,255,.42);border-radius:50%}
+.o1{transform:rotate(0deg)}
+.o2{transform:rotate(60deg)}
+.o3{transform:rotate(120deg)}
+.nuc{position:absolute;width:15px;height:15px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a3,#e4572e);box-shadow:0 0 26px rgba(255,201,60,.95)}
+.el{position:absolute;width:9px;height:9px;border-radius:50%;background:#8fdcff;box-shadow:0 0 14px #8fdcff}
+.el.e1{right:-4px;top:50%;margin-top:-4px}
+.el.e2{left:8%;bottom:18%}
+.el.e3{right:16%;top:10%}
+.beaker{position:absolute;bottom:19%;left:50%;transform:translateX(-50%);width:min(78vw,340px);height:23%;border:3px solid rgba(160,210,255,.4);border-top:0;border-radius:0 0 26px 26px;overflow:hidden;opacity:0;animation:softIn .7s ease .35s forwards}
+.liq{position:absolute;left:0;right:0;bottom:0;height:78%;background:linear-gradient(180deg,rgba(74,168,255,.5),rgba(0,224,198,.55));animation:liqWave 2.6s ease-in-out infinite}
+.bub{position:absolute;bottom:-12px;border-radius:50%;background:rgba(224,248,255,.9);box-shadow:0 0 8px rgba(180,235,255,.8);animation:rise 1.9s linear infinite}
+.flame{position:absolute;bottom:11%;left:50%;margin-left:-15px;width:30px;height:44px;opacity:0;animation:softIn .6s ease 1s forwards}
+.flame i{position:absolute;inset:0;border-radius:50% 50% 45% 45%/62% 62% 38% 38%;background:radial-gradient(circle at 50% 72%,#fff6c2,#ffb703 42%,#e4572e 74%,rgba(228,87,46,0) 80%);animation:flick .45s ease-in-out infinite alternate}
+.thermo{position:absolute;right:6%;top:17%;width:15px;height:44%;border:3px solid rgba(190,225,255,.55);border-radius:99px;overflow:hidden;opacity:0;animation:softIn .6s ease .45s forwards}
+.mercury{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,#ff8a5c,#ffc93c);box-shadow:0 0 14px rgba(255,150,90,.95);animation:mercury 1.45s cubic-bezier(.3,.7,.3,1) .55s forwards}
+.tbulb{position:absolute;right:calc(6% - 6px);top:calc(17% + 44%);width:27px;height:27px;border-radius:50%;background:radial-gradient(circle at 34% 34%,#ffe9a3,#e4572e);box-shadow:0 0 24px rgba(255,140,80,.9);opacity:0;animation:softIn .5s ease 2s forwards}
+.ice{position:absolute;left:5%;top:19%;width:62px;height:62px;opacity:0;animation:iceIn .55s ease 1.15s forwards,iceOut .8s ease 2.95s forwards}
+.ice svg{width:100%;height:100%;animation:spin 9s linear infinite}
+.markwrap{position:relative;z-index:3;display:grid;place-items:center;padding:0 6px}
+.mark{grid-area:1/1;margin:0;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:clamp(42px,13.5vw,82px);line-height:1.05;letter-spacing:1px;white-space:nowrap}
+.mark.ghost{color:transparent;-webkit-text-stroke:2px rgba(190,225,255,.45);opacity:0;animation:ghostIn .5s ease .2s forwards}
+.mark.fill{background:linear-gradient(180deg,#ffffff 0%,#cfeeff 42%,#63c8ff 72%,#00e6c8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;clip-path:inset(100% 0 0 0);animation:fillUp 1.2s cubic-bezier(.2,.85,.25,1) .5s forwards}
+.surface{position:absolute;left:0;right:0;height:4px;top:100%;border-radius:99px;background:linear-gradient(90deg,transparent,#8ff0e0,#fff,#8ff0e0,transparent);box-shadow:0 0 20px rgba(140,240,225,.95);opacity:0;animation:surfaceUp 1.2s cubic-bezier(.2,.85,.25,1) .5s forwards,surfaceOut .5s ease 1.75s forwards}
+.en{margin-top:12px;font-family:"Baloo Bhaijaan 2",Tajawal,sans-serif;font-weight:800;font-size:clamp(13px,3.9vw,19px);letter-spacing:.34em;color:#d6eaff;opacity:0;animation:upIn .6s ease 2.15s forwards}
+.sub{margin-top:6px;font-size:clamp(11px,3.3vw,14px);font-weight:700;color:#8fb2d6;opacity:0;animation:upIn .6s ease 2.45s forwards}
+.hint{position:absolute;bottom:6%;font-size:12px;color:#6d86a6;opacity:0;animation:softIn .6s ease 2.85s forwards}
+@keyframes skyIn{to{opacity:1}}
+@keyframes softIn{to{opacity:1}}
+@keyframes ghostIn{to{opacity:1}}
+@keyframes fillUp{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes surfaceUp{0%{top:100%;opacity:0}18%{opacity:1}100%{top:0;opacity:1}}
+@keyframes surfaceOut{to{opacity:0}}
+@keyframes mercury{to{height:100%}}
+@keyframes rise{0%{transform:translateY(0) scale(.5);opacity:0}18%{opacity:.95}100%{transform:translateY(-150px) scale(1.15);opacity:0}}
+@keyframes flick{to{transform:scale(1.1,.9)}}
+@keyframes iceIn{to{opacity:1}}
+@keyframes iceOut{to{opacity:0;transform:scale(.35) rotate(24deg)}}
+@keyframes upIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes liqWave{50%{transform:translateY(-4px)}}
 
 </style>
 </head>
@@ -713,13 +747,34 @@ app.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.targe
   var seen=false; try{seen=sessionStorage.getItem('p2-intro')==='1'}catch(e){}
   if(seen)return;
   try{sessionStorage.setItem('p2-intro','1')}catch(e){}
+  var bub='';
+  for(var i=0;i<7;i++){var sz=6+Math.round(Math.random()*8);bub+='<span class="bub" style="left:'+(8+i*12)+'%;width:'+sz+'px;height:'+sz+'px;animation-delay:'+(0.55+i*0.16).toFixed(2)+'s"></span>'}
+  var flake='<svg viewBox="0 0 100 100" fill="none" stroke="#bfe9ff" stroke-width="5" stroke-linecap="round">'+
+    '<g><line x1="50" y1="8" x2="50" y2="92"/><line x1="14" y1="29" x2="86" y2="71"/><line x1="14" y1="71" x2="86" y2="29"/>'+
+    '<line x1="50" y1="20" x2="40" y2="28"/><line x1="50" y1="20" x2="60" y2="28"/>'+
+    '<line x1="50" y1="80" x2="40" y2="72"/><line x1="50" y1="80" x2="60" y2="72"/>'+
+    '<line x1="25" y1="36" x2="26" y2="49"/><line x1="25" y1="36" x2="13" y2="33"/>'+
+    '<line x1="75" y1="64" x2="74" y2="51"/><line x1="75" y1="64" x2="87" y2="67"/>'+
+    '<line x1="75" y1="36" x2="74" y2="49"/><line x1="75" y1="36" x2="87" y2="33"/>'+
+    '<line x1="25" y1="64" x2="26" y2="51"/><line x1="25" y1="64" x2="13" y2="67"/></g></svg>';
   var d=document.createElement('div'); d.id='intro';
-  d.innerHTML='<div class="intro-orb"></div><div class="intro-in"><div class="intro-mark">د. هشام</div>'+
-    '<div class="intro-line"></div><div class="intro-sub">علوم — الصف الثاني الإعدادي — الوحدة الأولى</div></div>';
+  d.innerHTML='<div class="sky"></div><div class="scn">'+
+    '<div class="atomspin"><span class="orbit o1"></span><span class="orbit o2"></span><span class="orbit o3"></span>'+
+      '<span class="nuc"></span><span class="el e1"></span><span class="el e2"></span><span class="el e3"></span></div>'+
+    '<div class="beaker"><div class="liq"></div>'+bub+'</div>'+
+    '<div class="flame"><i></i></div>'+
+    '<div class="thermo"><div class="mercury"></div></div><span class="tbulb"></span>'+
+    '<div class="ice">'+flake+'</div>'+
+    '<div class="markwrap"><h1 class="mark ghost">د. هشام</h1><h1 class="mark fill">د. هشام</h1><span class="surface"></span></div>'+
+    '<div class="en">Dr. Hisham</div>'+
+    '<div class="sub">علوم — الصف الثاني الإعدادي — الوحدة الأولى</div>'+
+    '<div class="hint">اضغط في أي مكان للتخطي</div></div>';
   document.body.appendChild(d);
-  function go(){d.classList.add('gone');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},600)}
-  setTimeout(go,2300);
+  var done=false;
+  function go(){if(done)return;done=true;d.classList.add('gone');setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},650)}
+  setTimeout(go,3700);
   d.addEventListener('click',go);
+  d.addEventListener('touchstart',go,{passive:true});
 })();
 
 S.view=S.name?'hub':'gate';
