@@ -417,8 +417,10 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     document.querySelectorAll('.tray-label').forEach(function (el) {
       var item = trayItems[el.dataset.kind];
       if (!item) return;
-      var p = project(item.mesh.position.clone());
-      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 54) + 'px)';
+      var wp = new THREE.Vector3();
+      item.mesh.getWorldPosition(wp);
+      var p = project(wp);
+      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 44) + 'px)';
       el.style.left = '0px'; el.style.top = '0px';
     });
   }
