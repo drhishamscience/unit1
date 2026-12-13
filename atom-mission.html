@@ -102,7 +102,7 @@ body{
 .mascot-fig.happy{animation:hop .5s}
 @keyframes hop{40%{transform:translateY(-14px) rotate(-4deg)}70%{transform:translateY(0) rotate(2deg)}}
 .mascot-fig.sad{animation:shake2 .4s}
-.toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;
   font-size:13px;padding:8px 14px;border-radius:999px;z-index:70;animation:pop .25s}
 @media (max-height:700px){.stage{min-height:270px}.shell.l{width:238px;height:238px}}
 </style>
@@ -230,6 +230,8 @@ body{
     }).join('');
 
     app.setAttribute('dir', t('dir'));
+    document.documentElement.lang = state.lang;
+    document.documentElement.setAttribute('dir', t('dir'));
     app.innerHTML = ''
       + '<div class="bar">'
       +   '<div class="brand">' + t('brand') + '<small>' + t('sub') + '</small></div>'
