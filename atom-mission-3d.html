@@ -418,7 +418,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       var item = trayItems[el.dataset.kind];
       if (!item) return;
       var p = project(item.mesh.position.clone());
-      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 46) + 'px)';
+      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 54) + 'px)';
       el.style.left = '0px'; el.style.top = '0px';
     });
   }
