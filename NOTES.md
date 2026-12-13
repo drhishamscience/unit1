@@ -1,0 +1,88 @@
+# prep-1 platform handover
+
+Written 2026-12-13 for whoever picks this up next. Facts only.
+
+## Repo and routes
+
+- Repo `drhishamscience/unit1`, branch `main`, served by GitHub Pages.
+- Arabic platform: https://drhishamscience.github.io/unit1/ (`index.html`)
+- English platform: https://drhishamscience.github.io/unit1/unit1-en/ (`unit1-en/index.html`)
+- Teacher board: https://drhishamscience.github.io/unit1/board.html (asks for the board key; the key is not in the repo)
+- Prep-2 platform (different unit, same pattern): `unit-prep2/index.html`, `unit-prep2/board.html`
+- Game preview (standalone, not wired in): `atom-mission.html` at repo root, https://drhishamscience.github.io/unit1/atom-mission.html
+
+## Lessons and ids
+
+| # | Arabic | lesson id | big game activity id | BGG_page prop |
+|---|--------|-----------|----------------------|---------------|
+| 1 | تركيب الذرة | `atom` | `atomLab` | `lab` |
+| 2 | الجدول الدوري | `table` | `familyRace` | `race` |
+| 3 | المادة وخصائصها | `matter` | `densityPro` | `dens` |
+| 4 | الروابط الكيميائية | `bonds` | `bondPro` | `bond` |
+
+Lesson ids live in `pr` (cards), activity lists in `Bf`, activity descriptions in `Of`. The router that opens a
+game is a chain of `if(n==="atomLab")return m(BGG_R.createElement(BGG_page,{onBack:S,game:"lab"}));` lines inside
+the root component. The current big games are the `BGG_*` functions in the same bundle; replacing that engine
+while keeping the four ids and router lines needs no other change.
+
+## Lock check (student side)
+
+- `ks=["table","matter","bonds"]` lists the gated lessons; lesson `atom` is never gated.
+- `pn(id)` = "is gated". `Ya(lesson)` = JSONP call to `${Tn}?view=exam&lesson=<id>&cb=<random>`, 25s timeout.
+- `wo(lesson, force)` = the check. Caches in memory (`Os`), retries once after 1.2s on failure, falls back to the
+  last known state in localStorage `unit1-locks.v1`, and returns open when it has never heard from the server
+  (it never reports "closed" because a request failed).
+- The hub re-checks all gated lessons on mount and again on `visibilitychange` / `focus`, so a tab that was open
+  before the teacher opened a lesson updates without a reload.
+- Lock UI: hub card badge `.hub-card-lock`, lesson-page banner `.hub-lock`, locked tiles `.hub-act--locked`.
+- Server: `?view=locks&key=<board key>` returns `{lessonId: true|false}`, `?view=lock&lesson=<id>&state=open|closed&key=<board key>`
+  sets it. Closed lessons return `open:false` and no questions from `?view=exam`, so the server enforces content.
+
+## Attempts
+
+- `ATT=2` (two attempts per lesson). The per-lesson counter is in localStorage `unit1-done.v1` (`Ss()` reads,
+  `Vp()` writes, `nW(lesson)` returns the count, `nA()` records a result). The student sees no attempt wording;
+  the gate opens the second attempt silently and keeps the best score.
+- Other keys: `unit1-student.v1` (name), `unit1-progress.v1`, `unit1-visited.v1`, `unit1-intro.v1`, `unit1-locks.v1`.
+
+## Backend (Apps Script)
+
+- AR: https://script.google.com/macros/s/AKfycbwURIh5OFD5nV6IHO89h6gHHTBxKAUX79edNVlXO9tRnvPVjlsXifSDqpc-ry5GGZp_/exec
+  project `1P4et1gFXr6YxuUMJF0P_IabKotFo5CN2UZzL2Q-ZlblS7DgQ4_RHW8zy`, deployment version 26 as of 2026-12-13.
+- EN: https://script.google.com/macros/s/AKfycbx_nJ2IngV5Nc4aFh80GHfkzb11RPJbPE1J616t38KWuCvahV61UvMP8nFd4bwEBaU/exec
+  project `1BBIDOVNcHqABA38y2VDE-snBJfhqx1ACM4_mpZMaoZC5GFJg94bIAVNf`, deployment version 11 as of 2026-12-13.
+- Views: `?view=json&key=` (rows + best), `?view=visits&key=`, `?view=csv&key=` and `?view=csv&kind=best&key=`,
+  `?view=locks&key=`, `?view=lock&lesson=&state=&key=`, `?view=exam&lesson=&cb=` (JSONP).
+
+## How to deploy
+
+GitHub Pages (the CLI file upload renames the file to `N-<name>`, so do it in the page):
+
+1. Open `https://github.com/drhishamscience/unit1/upload/main` (add `/unit1-en` for the English build).
+2. In the page, build the file and hand it to the input, which keeps the exact name:
+   `const dt=new DataTransfer(); dt.items.add(new File([text],'index.html',{type:'text/html'}));
+    const i=document.querySelector('input[type=file]'); i.files=dt.files; i.dispatchEvent(new Event('change',{bubbles:true}));`
+3. Wait about 20 seconds for the upload to finish, then fill the commit summary and click "Commit changes".
+   Committing too early returns an HTTP 400.
+4. Verify with the contents API and md5, not raw.githubusercontent (it serves a cached copy for a while):
+   `https://api.github.com/repos/drhishamscience/unit1/contents/index.html?ref=main`
+
+Apps Script (both projects, same flow):
+
+1. Open the project editor and wait for Monaco.
+2. `const m=monaco.editor.getModels().find(x=>x.getValue().startsWith('<!doctype html'));` check `m.getValue()`
+   equals the previous build, then `m.setValue(newText)`.
+3. Click the visible button whose aria-label contains «حفظ» ("Save project to Drive"). Confirm the «تم الحفظ» toast.
+4. Publish a new version on the existing deployment: button «نشر» -> menu item «إدارة عمليات النشر» -> the
+   dialog's edit button (aria-label «تعديل») -> open the version combobox -> option «الإصدار الجديد» -> «نشر».
+   The dialog then shows the new version number and the same deployment id.
+5. Check the `/exec` URL serves the new bytes (look for a marker string).
+
+## What is left
+
+- Lesson 1 game exists only as the standalone preview `atom-mission.html`. Once the teacher approves it, it has to
+  become the lesson-1 big game card in both builds (Arabic and English), replacing `atomLab`/`BGG_page` game `lab`.
+- Lessons 2, 3 and 4 still have the old button-and-quiz style games. They should be rebuilt in the same style as
+  the preview: a character, finger drag and drop, stages, juice, an end screen. One lesson at a time, screenshots
+  of real drag play before moving on.
+- Nothing in the preview writes to the board, and it does not touch locks, attempts, ticks or student records.
