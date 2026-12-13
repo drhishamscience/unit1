@@ -168,9 +168,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   renderer.setClearColor(0x000000, 0);
 
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
-  camera.position.set(0, 1.45, 7.6);
-  camera.lookAt(0, 0.35, 0);
+  var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 120);
+  camera.position.set(0, 1.05, 8.4);
+  camera.lookAt(0, 0.05, 0);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6c8, 1.15));
   var keyLight = new THREE.DirectionalLight(0xffffff, 1.05); keyLight.position.set(3.5, 6, 5); scene.add(keyLight);
@@ -183,7 +183,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     proton: new THREE.MeshStandardMaterial({ color: 0xff5a6e, roughness: 0.45, metalness: 0.05 }),
     neutron: new THREE.MeshStandardMaterial({ color: 0x93a1b8, roughness: 0.55, metalness: 0.05 }),
     electron: new THREE.MeshStandardMaterial({ color: 0x3ea0ff, roughness: 0.35, metalness: 0.1 }),
-    glow: new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.14 }),
+    glow: new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.10 }),
     halo: new THREE.MeshBasicMaterial({ color: 0xffd35c, transparent: true, opacity: 0.0 }),
     ringK: new THREE.MeshBasicMaterial({ color: 0x3ea0ff, transparent: true, opacity: 0.55 }),
     ringL: new THREE.MeshBasicMaterial({ color: 0x22c39a, transparent: true, opacity: 0.45 }),
@@ -194,22 +194,25 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     gold: new THREE.MeshStandardMaterial({ color: 0xffc93c, roughness: 0.4 })
   };
 
+  var world = new THREE.Group();
+  scene.add(world);
+
   var atom = new THREE.Group();
-  atom.position.set(0, 0.55, 0);
-  scene.add(atom);
+  atom.position.set(0, 0.5, 0);
+  world.add(atom);
 
   var nucleus = new THREE.Group();
   atom.add(nucleus);
 
   var glow = new THREE.Mesh(SPHERE, MAT.glow);
-  glow.scale.setScalar(0.78);
+  glow.scale.setScalar(0.66);
   nucleus.add(glow);
 
   var halo = new THREE.Mesh(SPHERE, MAT.halo);
-  halo.scale.setScalar(0.95);
+  halo.scale.setScalar(0.56);
   nucleus.add(halo);
 
-  var NUCLEUS_R = 0.62;
+  var NUCLEUS_R = 0.5;
 
   function makeRing(radius, mat) {
     var group = new THREE.Group();
@@ -222,16 +225,17 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     atom.add(group);
     return group;
   }
-  var ringK = makeRing(1.55, MAT.ringK);
-  var ringL = makeRing(2.3, MAT.ringL);
+  var ringK = makeRing(1.2, MAT.ringK);
+  var ringL = makeRing(1.75, MAT.ringL);
   ringL.rotation.z = 0.22;
   ringK.visible = false;
   ringL.visible = false;
 
   /* character */
   var hero = new THREE.Group();
-  hero.position.set(2.5, -0.75, 1.05);
-  scene.add(hero);
+  hero.position.set(1.85, -0.95, 1.0);
+  hero.scale.setScalar(0.92);
+  world.add(hero);
   var heroBody = new THREE.Mesh(SPHERE, MAT.body); heroBody.scale.setScalar(0.44); hero.add(heroBody);
   var eyeL = new THREE.Mesh(SPHERE, MAT.white); eyeL.scale.setScalar(0.12); eyeL.position.set(-0.15, 0.1, 0.38); hero.add(eyeL);
   var eyeR = new THREE.Mesh(SPHERE, MAT.white); eyeR.scale.setScalar(0.12); eyeR.position.set(0.15, 0.1, 0.38); hero.add(eyeR);
@@ -244,23 +248,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   var heroSpark = new THREE.Mesh(SPHERE, MAT.gold); heroSpark.scale.setScalar(0.07); heroSpark.position.set(0.5, 0.42, 0.1); hero.add(heroSpark);
 
   /* tray */
-  var TRAY_Z = 1.35;
+  var TRAY_Z = 1.15;
   var trayGroup = new THREE.Group();
-  scene.add(trayGroup);
+  world.add(trayGroup);
   var trayItems = {};
   var TRAY = [
-    { kind: 'p', x: -1.7, mat: MAT.proton },
+    { kind: 'p', x: -1.05, mat: MAT.proton },
     { kind: 'n', x: 0, mat: MAT.neutron },
-    { kind: 'e', x: 1.7, mat: MAT.electron }
+    { kind: 'e', x: 1.05, mat: MAT.electron }
   ];
   TRAY.forEach(function (item) {
     var mesh = new THREE.Mesh(SPHERE, item.mat);
-    mesh.scale.setScalar(0.34);
-    mesh.position.set(item.x, -2.35, TRAY_Z);
+    mesh.scale.setScalar(0.28);
+    mesh.position.set(item.x, -2.3, TRAY_Z);
     mesh.userData = { kind: item.kind, home: mesh.position.clone() };
     trayGroup.add(mesh);
     var hit = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ visible: false }));
-    hit.scale.setScalar(0.62);
+    hit.scale.setScalar(0.55);
     hit.position.copy(mesh.position);
     hit.userData = { kind: item.kind };
     trayGroup.add(hit);
@@ -280,12 +284,12 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     var y = 1 - (i / Math.max(n, 1)) * 2;
     var radius = Math.sqrt(Math.max(0, 1 - y * y));
     var theta = golden * i;
-    var r = 0.3;
+    var r = 0.26;
     return new THREE.Vector3(Math.cos(theta) * radius * r, y * r, Math.sin(theta) * radius * r);
   }
 
   function ringPoint(which, idx, total) {
-    var radius = which === 'eK' ? 1.55 : 2.3;
+    var radius = which === 'eK' ? 1.2 : 1.75;
     var span = Math.PI * 2 / Math.max(total, 2);
     var a = -Math.PI / 2 + span * idx + (which === 'eL' ? 0.5 : 0);
     var v = new THREE.Vector3(Math.cos(a) * radius, Math.sin(a) * radius, 0);
@@ -301,13 +305,13 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     var total = state.built.p + state.built.n;
     for (i = 0; i < state.built.p; i++) {
       var p = new THREE.Mesh(SPHERE, MAT.proton);
-      p.scale.setScalar(0.17);
+      p.scale.setScalar(0.15);
       p.position.copy(nucleonPosition(i));
       nucleus.add(p); builtMeshes.nucleons.push(p);
     }
     for (i = 0; i < state.built.n; i++) {
       var nb = new THREE.Mesh(SPHERE, MAT.neutron);
-      nb.scale.setScalar(0.17);
+      nb.scale.setScalar(0.15);
       nb.position.copy(nucleonPosition(state.built.p + i));
       nucleus.add(nb); builtMeshes.nucleons.push(nb);
     }
@@ -317,9 +321,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       var count = state.built[which];
       for (var j = 0; j < count; j++) {
         var e = new THREE.Mesh(SPHERE, MAT.electron);
-        e.scale.setScalar(0.12);
+        e.scale.setScalar(0.105);
         var ring = which === 'eK' ? ringK : ringL;
-        var radius = which === 'eK' ? 1.55 : 2.3;
+        var radius = which === 'eK' ? 1.2 : 1.75;
         var span = Math.PI * 2 / Math.max(count, 2);
         var a = -Math.PI / 2 + span * j + (which === 'eL' ? 0.5 : 0);
         e.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
@@ -489,7 +493,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     if (!chipAvailable(kind)) { setBubble(t('needMore'), 'bad'); beep(180, 0.14, 'sawtooth', 0.04); return; }
     var item = trayItems[kind];
     var ghost = new THREE.Mesh(SPHERE, item.mesh.material);
-    ghost.scale.setScalar(0.34);
+    ghost.scale.setScalar(0.28);
     ghost.position.copy(item.mesh.position);
     scene.add(ghost);
     item.mesh.visible = false;
@@ -668,6 +672,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
+    var aspect = w / h;
+    world.scale.setScalar(Math.max(0.7, Math.min(1.25, aspect / 0.462)));
   }
   window.addEventListener('resize', resize);
   resize();
@@ -679,7 +685,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     ringK.userData.orbit.rotation.z += dt * 0.55;
     ringL.userData.orbit.rotation.z += dt * 0.38;
-    hero.position.y = -0.75 + Math.sin(now / 620) * 0.05;
+    hero.position.y = -0.95 + Math.sin(now / 620) * 0.05;
     hero.rotation.y = Math.sin(now / 1400) * 0.22;
     heroSpark.position.y = 0.42 + Math.sin(now / 480) * 0.06;
 
@@ -716,6 +722,21 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     }
     requestAnimationFrame(frame);
   }
+
+  window.__g = {
+    camera: camera, world: world, atom: atom, trayGroup: trayGroup, hero: hero,
+    ringK: ringK, ringL: ringL, scene: scene,
+    reframe: function (o) {
+      o = o || {};
+      if (o.cam) { camera.position.set(o.cam[0], o.cam[1], o.cam[2]); }
+      if (o.look) { camera.lookAt(o.look[0], o.look[1], o.look[2]); }
+      if (o.fov) { camera.fov = o.fov; }
+      if (o.atomY !== undefined) { atom.position.y = o.atomY; }
+      if (o.trayY !== undefined) { trayGroup.children.forEach(function (m) { m.position.y = o.trayY; }); }
+      if (o.scale !== undefined) { world.scale.setScalar(o.scale); }
+      camera.updateProjectionMatrix();
+    }
+  };
 
   canvas.addEventListener('pointerdown', onDown);
   canvas.style.touchAction = 'none';
