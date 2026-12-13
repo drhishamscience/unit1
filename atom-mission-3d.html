@@ -183,7 +183,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     proton: new THREE.MeshStandardMaterial({ color: 0xff5a6e, roughness: 0.45, metalness: 0.05 }),
     neutron: new THREE.MeshStandardMaterial({ color: 0x93a1b8, roughness: 0.55, metalness: 0.05 }),
     electron: new THREE.MeshStandardMaterial({ color: 0x3ea0ff, roughness: 0.35, metalness: 0.1 }),
-    glow: new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.10 }),
+    glow: new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.22 }),
     halo: new THREE.MeshBasicMaterial({ color: 0xffd35c, transparent: true, opacity: 0.0 }),
     ringK: new THREE.MeshBasicMaterial({ color: 0x3ea0ff, transparent: true, opacity: 0.55 }),
     ringL: new THREE.MeshBasicMaterial({ color: 0x22c39a, transparent: true, opacity: 0.45 }),
@@ -198,19 +198,23 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   scene.add(world);
 
   var atom = new THREE.Group();
-  atom.position.set(0, 0.5, 0);
+  atom.position.set(0, 0.35, 0);
   world.add(atom);
 
   var nucleus = new THREE.Group();
   atom.add(nucleus);
 
   var glow = new THREE.Mesh(SPHERE, MAT.glow);
-  glow.scale.setScalar(0.66);
+  glow.scale.setScalar(0.5);
   nucleus.add(glow);
 
   var halo = new THREE.Mesh(SPHERE, MAT.halo);
-  halo.scale.setScalar(0.56);
+  halo.scale.setScalar(0.44);
   nucleus.add(halo);
+
+  var nucRing = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.013, 6, 64),
+    new THREE.MeshBasicMaterial({ color: 0xffb300, transparent: true, opacity: 0.9 }));
+  nucleus.add(nucRing);
 
   var NUCLEUS_R = 0.5;
 
@@ -233,8 +237,8 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /* character */
   var hero = new THREE.Group();
-  hero.position.set(1.85, -0.95, 1.0);
-  hero.scale.setScalar(0.92);
+  hero.position.set(0.9, -0.6, 1.1);
+  hero.scale.setScalar(0.78);
   world.add(hero);
   var heroBody = new THREE.Mesh(SPHERE, MAT.body); heroBody.scale.setScalar(0.44); hero.add(heroBody);
   var eyeL = new THREE.Mesh(SPHERE, MAT.white); eyeL.scale.setScalar(0.12); eyeL.position.set(-0.15, 0.1, 0.38); hero.add(eyeL);
@@ -412,7 +416,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       var item = trayItems[el.dataset.kind];
       if (!item) return;
       var p = project(item.mesh.position.clone());
-      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 26) + 'px)';
+      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 38) + 'px)';
       el.style.left = '0px'; el.style.top = '0px';
     });
   }
@@ -477,7 +481,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   function highlight(clientX, clientY) {
     var z = zoneAt(clientX, clientY);
     var wantsNucleus = drag && (drag.kind === 'p' || drag.kind === 'n');
-    MAT.halo.opacity = (wantsNucleus && z === 'nucleus') ? 0.22 : 0.0;
+    MAT.halo.opacity = (wantsNucleus && z === 'nucleus') ? 0.34 : 0.0;
     [ringK, ringL].forEach(function (ring) {
       var isHot = drag && !wantsNucleus && ring.visible && (
         (ring === ringK && z === 'eK') || (ring === ringL && z === 'eL'));
@@ -673,7 +677,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     var aspect = w / h;
-    world.scale.setScalar(Math.max(0.7, Math.min(1.25, aspect / 0.462)));
+    world.scale.setScalar(Math.max(0.8, Math.min(1.45, (1.15 * aspect) / 0.462)));
   }
   window.addEventListener('resize', resize);
   resize();
@@ -685,7 +689,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     ringK.userData.orbit.rotation.z += dt * 0.55;
     ringL.userData.orbit.rotation.z += dt * 0.38;
-    hero.position.y = -0.95 + Math.sin(now / 620) * 0.05;
+    hero.position.y = -0.6 + Math.sin(now / 620) * 0.05;
     hero.rotation.y = Math.sin(now / 1400) * 0.22;
     heroSpark.position.y = 0.42 + Math.sin(now / 480) * 0.06;
 
