@@ -1,0 +1,515 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#f1f6fd">
+<title>مهمة الذرة — معاينة</title>
+<style>
+:root{
+  --ink:#12233d; --paper:#f1f6fd; --card:#ffffff; --soft:#e2e9f5;
+  --p:#ff5a6e; --n:#8d9bb5; --e:#3ea0ff; --gold:#ffc93c; --purple:#7c5cff; --teal:#22c39a;
+  --shadow:0 6px 0 var(--ink);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{
+  background:radial-gradient(120% 80% at 50% 0%,#dbe9ff 0%,var(--paper) 55%,#eef4fd 100%);
+  color:var(--ink);font-family:"Baloo Bhaijaan 2","Tajawal",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+  overscroll-behavior:none;
+}
+#app{max-width:520px;margin:0 auto;padding:12px 12px 20px;min-height:100vh;display:flex;flex-direction:column;gap:10px}
+.bar{display:flex;align-items:center;gap:8px}
+.brand{font-weight:900;font-size:15px;line-height:1.1}
+.brand small{display:block;font-weight:700;font-size:11px;opacity:.6}
+.spacer{flex:1}
+.btn{border:3px solid var(--ink);background:#fff;border-radius:14px;padding:6px 10px;font-family:inherit;
+  font-weight:900;font-size:12px;color:var(--ink);box-shadow:0 4px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn--gold{background:var(--gold)}
+.hud{display:flex;align-items:center;gap:8px;background:var(--card);border:3px solid var(--ink);border-radius:16px;
+  box-shadow:var(--shadow);padding:8px 10px}
+.dots{display:flex;gap:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--soft);border:2px solid var(--ink)}
+.dot.on{background:var(--gold)}
+.dot.now{background:var(--purple);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.25)}}
+.score{margin-inline-start:auto;font-weight:900;font-size:14px;display:flex;align-items:center;gap:4px}
+.score b{font-size:18px}
+.mascot{display:flex;gap:8px;align-items:flex-start}
+.mascot-fig{flex:0 0 92px;position:relative;animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+.bubble{flex:1;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:10px 12px;box-shadow:var(--shadow);
+  font-weight:800;font-size:14px;line-height:1.45;min-height:62px;display:flex;align-items:center}
+.bubble.ok{background:#e7fff6}
+.bubble.bad{background:#fff0f1}
+.stage{position:relative;flex:1;min-height:330px;background:linear-gradient(180deg,#ffffff 0%,#eaf2ff 100%);
+  border:3px solid var(--ink);border-radius:20px;box-shadow:var(--shadow);overflow:hidden;display:flex;
+  align-items:center;justify-content:center;touch-action:none}
+.grid{position:absolute;inset:0;background-image:radial-gradient(#c9d8ef 1px,transparent 1px);background-size:22px 22px;opacity:.5}
+.nucleus{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#ffe1a8,#ffc93c 60%,#f0a800);
+  border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;gap:2px;flex-wrap:wrap;
+  box-shadow:inset 0 -6px 0 rgba(0,0,0,.12);transition:transform .15s}
+.nucleus.hot{transform:scale(1.06)}
+.nucleus.bad{animation:shake .3s}
+.shell{position:absolute;left:50%;top:50%;border-radius:50%;border:3px dashed #9fb6d6;transform:translate(-50%,-50%)}
+.shell.k{width:186px;height:186px}
+.shell.l{width:268px;height:268px}
+.shell.hot{border-color:var(--e);border-style:solid;box-shadow:0 0 0 6px rgba(62,160,255,.15)}
+.shell.bad{animation:shake .3s;border-color:var(--p)}
+@keyframes shake{25%{transform:translate(-50%,-50%) translateX(-6px)}75%{transform:translate(-50%,-50%) translateX(6px)}}
+.nucleus.bad{animation:shake2 .3s}
+@keyframes shake2{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.p{position:absolute;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);display:flex;
+  align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fff;animation:pop .25s}
+.p.proton{background:var(--p)}
+.p.neutron{background:var(--n)}
+.p.electron{background:var(--e)}
+.p.on-shell{background:var(--e);box-shadow:0 0 0 3px rgba(62,160,255,.25);animation:none}
+@keyframes pop{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+.tray{display:flex;gap:8px;justify-content:center}
+.chip{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;
+  background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:var(--shadow);cursor:grab;
+  touch-action:none;user-select:none;font-weight:900;font-size:11px;transition:transform .1s}
+.chip:active{transform:translateY(2px) scale(.98)}
+.chip .ball{width:34px;height:34px;border-radius:50%;border:2px solid var(--ink);display:flex;align-items:center;
+  justify-content:center;color:#fff;font-weight:900;font-size:15px}
+.chip[data-src=p] .ball{background:var(--p)}
+.chip[data-src=n] .ball{background:var(--n)}
+.chip[data-src=e] .ball{background:var(--e)}
+.chip.dim{opacity:.35}
+.ghost{position:fixed;width:38px;height:38px;border-radius:50%;border:2px solid var(--ink);pointer-events:none;
+  z-index:60;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:16px;
+  transform:translate(-50%,-50%) scale(1.1);box-shadow:0 8px 18px rgba(18,35,61,.3)}
+.ghost.proton{background:var(--p)} .ghost.neutron{background:var(--n)} .ghost.electron{background:var(--e)}
+.spark{position:fixed;width:8px;height:8px;border-radius:50%;pointer-events:none;z-index:55}
+.hint{text-align:center;font-size:12px;font-weight:800;opacity:.65}
+.over{position:fixed;inset:0;background:rgba(18,35,61,.55);display:flex;align-items:center;justify-content:center;
+  padding:16px;z-index:80;backdrop-filter:blur(2px)}
+.sheet{width:100%;max-width:420px;background:#fff;border:3px solid var(--ink);border-radius:24px;box-shadow:0 10px 0 var(--ink);
+  padding:18px;text-align:center;animation:pop .3s}
+.stars{font-size:34px;letter-spacing:6px;margin:2px 0 6px}
+.stars span{filter:grayscale(1);opacity:.35}
+.stars span.on{filter:none;opacity:1;animation:pop .4s}
+.sheet h2{margin:6px 0;font-size:22px}
+.sheet p{margin:4px 0 10px;font-weight:800;font-size:13px;line-height:1.5}
+.summary{display:flex;gap:8px;justify-content:center;margin:10px 0 14px;flex-wrap:wrap}
+.pill{border:2px solid var(--ink);border-radius:999px;padding:4px 10px;font-weight:900;font-size:12px;background:var(--soft)}
+.mascot svg{width:92px;height:92px;display:block}
+.eye{animation:blink 4.5s infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+.mascot-fig.happy{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-14px) rotate(-4deg)}70%{transform:translateY(0) rotate(2deg)}}
+.mascot-fig.sad{animation:shake2 .4s}
+.toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:900;
+  font-size:13px;padding:8px 14px;border-radius:999px;z-index:70;animation:pop .25s}
+@media (max-height:700px){.stage{min-height:270px}.shell.l{width:238px;height:238px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+  "use strict";
+  var T = {
+    ar: {
+      dir:'rtl', brand:'مهمة الذرة', sub:'معاينة لعبة كبيرة • علوم أولى إعدادي',
+      stage:'مرحلة', score:'نقطتك', hint:'اسحب بالصباع من الشريط اللي تحت وحطّه في مكانه',
+      proton:'بروتون', neutron:'نيوترون', electron:'إلكترون',
+      asks:[
+        'أهلاً! أنا نيو. عايز أبقى هيدروجين. حطّ لي بروتون واحد جوّه النواة.',
+        'تمام! دلوقتي عايز أبقى هيليوم: بروتونين ونيوترونين في النواة، وإلكترونين في المدار الأول.',
+        'آخر مرحلة: الليثيوم. ٣ بروتونات و٤ نيوترونات، وإلكترونين في المدار الأول وإلكترون واحد في التاني.'
+      ],
+      okNuc:'جوّه النواة! كده صح.',
+      okShell:'الإلكترون لف في مداره.',
+      wrongZone:'مش هنا. البروتون والنيوترون في النواة، والإلكترون في المدار.',
+      wrongFull:'المدار ده مليان. جرّب المدار اللي بعده.',
+      needMore:'ناقص شوية. بص على المطلوب فوق.',
+      stageDone:'مرحلة خلصت! يلا للي بعدها.',
+      doneTitle:'بُنيت الذرة!',
+      doneBody:'الليثيوم جاهز: ٣ بروتونات و٤ نيوترونات و٣ إلكترونات.',
+      replay:'العب تاني',
+      stars:'نجومك',
+      wrong:'غلطات',
+      need:'المطلوب',
+      summary:'اللي بنيته'
+    },
+    en: {
+      dir:'ltr', brand:'Atom Mission', sub:'Big game preview • Grade 7 science',
+      stage:'Stage', score:'Score', hint:'Drag with your finger from the tray below and drop it in place',
+      proton:'Proton', neutron:'Neutron', electron:'Electron',
+      asks:[
+        'Hi, I am Niu. I want to be hydrogen. Put one proton inside my nucleus.',
+        'Nice! Now I want to be helium: two protons and two neutrons in the nucleus, and two electrons in the first shell.',
+        'Last stage: lithium. 3 protons and 4 neutrons, two electrons in the first shell and one in the second.'
+      ],
+      okNuc:'Inside the nucleus. That is right.',
+      okShell:'The electron is spinning in its shell.',
+      wrongZone:'Not there. Protons and neutrons go in the nucleus, electrons go in a shell.',
+      wrongFull:'That shell is full. Try the next one.',
+      needMore:'Not enough yet. Check what the stage asks for.',
+      stageDone:'Stage clear! On to the next one.',
+      doneTitle:'Atom built!',
+      doneBody:'Lithium is ready: 3 protons, 4 neutrons and 3 electrons.',
+      replay:'Play again',
+      stars:'Stars',
+      wrong:'Mistakes',
+      need:'Needed',
+      summary:'What you built'
+    }
+  };
+
+  var STAGES = [
+    { need:{p:1,n:0,eK:0,eL:0}, shells:false },
+    { need:{p:2,n:2,eK:2,eL:0}, shells:true },
+    { need:{p:3,n:4,eK:2,eL:1}, shells:true }
+  ];
+
+  var state = { lang:'ar', stage:0, score:0, wrong:0, sound:true, built:{p:0,n:0,eK:0,eL:0}, done:false };
+  var app = document.getElementById('app');
+  var audio = null;
+
+  function t(k){ return T[state.lang][k]; }
+  function need(){ return STAGES[state.stage].need; }
+  function remaining(){
+    var n = need();
+    return { p: Math.max(0, n.p - state.built.p), n: Math.max(0, n.n - state.built.n),
+             eK: Math.max(0, n.eK - state.built.eK), eL: Math.max(0, n.eL - state.built.eL) };
+  }
+  function stageComplete(){
+    var r = remaining();
+    return r.p === 0 && r.n === 0 && r.eK === 0 && r.eL === 0;
+  }
+
+  function beep(freq, dur, type, gain){
+    if(!state.sound) return;
+    try{
+      if(!audio) audio = new (window.AudioContext || window.webkitAudioContext)();
+      var o = audio.createOscillator(), g = audio.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.value = gain || 0.06;
+      o.connect(g); g.connect(audio.destination);
+      var now = audio.currentTime;
+      g.gain.setValueAtTime(g.gain.value, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + (dur || 0.16));
+      o.start(now); o.stop(now + (dur || 0.16));
+    }catch(e){}
+  }
+  function chord(list){
+    list.forEach(function(f, i){ setTimeout(function(){ beep(f, 0.18, 'triangle', 0.05); }, i * 90); });
+  }
+
+  var mascotSvg = ''
+    + '<svg viewBox="0 0 100 100" aria-hidden="true">'
+    + '  <ellipse cx="50" cy="54" rx="44" ry="18" fill="none" stroke="#7c5cff" stroke-width="3" opacity=".55"/>'
+    + '  <ellipse cx="50" cy="54" rx="18" ry="44" fill="none" stroke="#22c39a" stroke-width="3" opacity=".55" transform="rotate(20 50 54)"/>'
+    + '  <circle cx="50" cy="52" r="27" fill="#3ea0ff" stroke="#12233d" stroke-width="3"/>'
+    + '  <circle cx="41" cy="47" r="5" fill="#fff" stroke="#12233d" stroke-width="2" class="eye"/>'
+    + '  <circle cx="59" cy="47" r="5" fill="#fff" stroke="#12233d" stroke-width="2" class="eye"/>'
+    + '  <circle cx="42" cy="48" r="2" fill="#12233d"/>'
+    + '  <circle cx="60" cy="48" r="2" fill="#12233d"/>'
+    + '  <path d="M42 61 q8 7 16 0" fill="none" stroke="#12233d" stroke-width="3" stroke-linecap="round"/>'
+    + '  <circle cx="24" cy="72" r="6" fill="#ff5a6e" stroke="#12233d" stroke-width="2"/>'
+    + '  <circle cx="76" cy="30" r="5" fill="#ffc93c" stroke="#12233d" stroke-width="2"/>'
+    + '</svg>';
+
+  function render(){
+    var st = STAGES[state.stage];
+    var r = remaining();
+    var needText = [];
+    if(need().p) needText.push('⚛ ' + need().p + ' ' + t('proton'));
+    if(need().n) needText.push('● ' + need().n + ' ' + t('neutron'));
+    if(need().eK) needText.push('e⁻ ' + need().eK + ' K');
+    if(need().eL) needText.push('e⁻ ' + need().eL + ' L');
+
+    var dots = STAGES.map(function(_, i){
+      var cls = 'dot' + (i < state.stage ? ' on' : '') + (i === state.stage ? ' now' : '');
+      return '<span class="' + cls + '"></span>';
+    }).join('');
+
+    app.setAttribute('dir', t('dir'));
+    app.innerHTML = ''
+      + '<div class="bar">'
+      +   '<div class="brand">' + t('brand') + '<small>' + t('sub') + '</small></div>'
+      +   '<div class="spacer"></div>'
+      +   '<button class="btn" id="lang">' + (state.lang === 'ar' ? 'EN' : 'ع') + '</button>'
+      +   '<button class="btn" id="snd">' + (state.sound ? '🔊' : '🔇') + '</button>'
+      + '</div>'
+      + '<div class="hud">'
+      +   '<div class="dots">' + dots + '</div>'
+      +   '<span style="font-weight:900;font-size:12px;opacity:.7">' + t('stage') + ' ' + (state.stage + 1) + '/' + STAGES.length + '</span>'
+      +   '<span class="score">' + t('score') + ' <b id="score">' + state.score + '</b></span>'
+      + '</div>'
+      + '<div class="mascot">'
+      +   '<div class="mascot-fig" id="fig">' + mascotSvg + '</div>'
+      +   '<div class="bubble" id="bubble">' + t('asks')[state.stage] + '</div>'
+      + '</div>'
+      + '<div class="stage" id="stage">'
+      +   '<div class="grid"></div>'
+      +   (st.shells ? '<div class="shell l" data-zone="eL"></div><div class="shell k" data-zone="eK"></div>' : '')
+      +   '<div class="nucleus" data-zone="nucleus" id="nucleus"></div>'
+      + '</div>'
+      + '<div class="tray">'
+      +   '<div class="chip' + (r.p ? '' : ' dim') + '" data-src="p"><span class="ball">+</span>' + t('proton') + '</div>'
+      +   '<div class="chip' + (r.n ? '' : ' dim') + '" data-src="n"><span class="ball"></span>' + t('neutron') + '</div>'
+      +   '<div class="chip' + ((r.eK + r.eL) ? '' : ' dim') + '" data-src="e"><span class="ball">−</span>' + t('electron') + '</div>'
+      + '</div>'
+      + '<div class="hint">' + t('hint') + ' • ' + needText.join(' • ') + '</div>';
+
+    paint();
+    wire();
+  }
+
+  function paint(){
+    var nuc = document.getElementById('nucleus');
+    if(!nuc) return;
+    nuc.innerHTML = '';
+    var i;
+    for(i = 0; i < state.built.p; i++) nuc.appendChild(ball('proton', '+'));
+    for(i = 0; i < state.built.n; i++) nuc.appendChild(ball('neutron', ''));
+    var k = document.querySelector('.shell.k');
+    var l = document.querySelector('.shell.l');
+    if(k){ k.innerHTML = ''; for(i = 0; i < state.built.eK; i++) k.appendChild(shellBall(i, state.built.eK, 'k')); }
+    if(l){ l.innerHTML = ''; for(i = 0; i < state.built.eL; i++) l.appendChild(shellBall(i, state.built.eL, 'l')); }
+  }
+
+  function ball(kind, txt){
+    var d = document.createElement('span');
+    d.className = 'p ' + kind;
+    d.textContent = txt;
+    return d;
+  }
+  function shellBall(idx, total, which){
+    var d = document.createElement('span');
+    d.className = 'p electron on-shell';
+    d.textContent = '−';
+    var radius = which === 'k' ? 78 : 116;
+    var span = total > 1 ? (Math.PI * 2 / Math.max(total, 2)) : 0;
+    var a = -Math.PI / 2 + span * idx + (which === 'l' ? 0.6 : 0);
+    d.style.left = '50%'; d.style.top = '50%';
+    d.style.margin = '-11px 0 0 -11px';
+    d.style.transform = 'translate(' + (Math.cos(a) * radius).toFixed(1) + 'px,' + (Math.sin(a) * radius).toFixed(1) + 'px)';
+    return d;
+  }
+
+  function setBubble(text, kind){
+    var b = document.getElementById('bubble');
+    if(!b) return;
+    b.className = 'bubble' + (kind ? ' ' + kind : '');
+    b.textContent = text;
+  }
+  function react(kind){
+    var f = document.getElementById('fig');
+    if(!f) return;
+    f.classList.remove('happy', 'sad');
+    void f.offsetWidth;
+    if(!kind) return;
+    f.classList.add(kind);
+    clearTimeout(f._t);
+    f._t = setTimeout(function(){ f.classList.remove(kind); }, 650);
+  }
+  function burst(x, y, color){
+    for(var i = 0; i < 12; i++){
+      (function(i){
+        var s = document.createElement('span');
+        s.className = 'spark';
+        s.style.background = color;
+        s.style.left = x + 'px'; s.style.top = y + 'px';
+        document.body.appendChild(s);
+        var a = (Math.PI * 2 / 12) * i + Math.random() * 0.4;
+        var dist = 40 + Math.random() * 45;
+        s.animate([
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+          { transform: 'translate(' + (Math.cos(a) * dist - 4) + 'px,' + (Math.sin(a) * dist - 4) + 'px) scale(.3)', opacity: 0 }
+        ], { duration: 520 + Math.random() * 180, easing: 'cubic-bezier(.2,.7,.3,1)' })
+        .onfinish = function(){ s.remove(); };
+      })(i);
+    }
+  }
+  function toast(text){
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = text;
+    document.body.appendChild(el);
+    setTimeout(function(){ el.remove(); }, 1400);
+  }
+
+  function wire(){
+    var lang = document.getElementById('lang');
+    if(lang) lang.onclick = function(){ state.lang = state.lang === 'ar' ? 'en' : 'ar'; render(); };
+    var snd = document.getElementById('snd');
+    if(snd) snd.onclick = function(){ state.sound = !state.sound; beep(660, .1, 'square', .04); render(); };
+    if(state.done) return;
+    if(!app._dragWired){ app._dragWired = true; app.addEventListener('pointerdown', onDown); }
+  }
+
+  var drag = null;
+
+  function onDown(ev){
+    var chip = ev.target.closest ? ev.target.closest('[data-src]') : null;
+    if(!chip) return;
+    ev.preventDefault();
+    var kind = chip.getAttribute('data-src');
+    var r = remaining();
+    var okKind = kind === 'p' ? r.p > 0 : kind === 'n' ? r.n > 0 : (r.eK + r.eL) > 0;
+    if(!okKind){ toast(t('needMore')); return; }
+    var g = document.createElement('div');
+    g.className = 'ghost ' + (kind === 'p' ? 'proton' : kind === 'n' ? 'neutron' : 'electron');
+    g.textContent = kind === 'p' ? '+' : kind === 'e' ? '−' : '';
+    document.body.appendChild(g);
+    drag = { kind: kind, ghost: g, x: ev.clientX, y: ev.clientY };
+    moveGhost(ev.clientX, ev.clientY);
+    beep(kind === 'p' ? 520 : kind === 'n' ? 440 : 620, .07, 'sine', .04);
+    window.addEventListener('pointermove', onMove, { passive: false });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+    highlight(ev.clientX, ev.clientY);
+  }
+
+  function moveGhost(x, y){
+    if(!drag) return;
+    drag.x = x; drag.y = y;
+    drag.ghost.style.left = x + 'px';
+    drag.ghost.style.top = y + 'px';
+  }
+
+  function onMove(ev){
+    if(!drag) return;
+    ev.preventDefault();
+    moveGhost(ev.clientX, ev.clientY);
+    highlight(ev.clientX, ev.clientY);
+  }
+
+  function zoneAt(x, y){
+    var el = document.elementFromPoint(x, y);
+    return el && el.closest ? el.closest('[data-zone]') : null;
+  }
+
+  function highlight(x, y){
+    var z = zoneAt(x, y);
+    document.querySelectorAll('.shell').forEach(function(s){ s.classList.remove('hot'); });
+    var nuc = document.getElementById('nucleus');
+    if(nuc) nuc.classList.remove('hot');
+    if(!z || !drag) return;
+    var wantsNucleus = drag.kind === 'p' || drag.kind === 'n';
+    if(wantsNucleus && z.getAttribute('data-zone') === 'nucleus'){ nuc.classList.add('hot'); }
+    if(!wantsNucleus && z.getAttribute('data-zone') !== 'nucleus'){ z.classList.add('hot'); }
+  }
+
+  function onUp(ev){
+    if(!drag) return;
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerup', onUp);
+    window.removeEventListener('pointercancel', onUp);
+    var kind = drag.kind, gx = drag.x, gy = drag.y;
+    drag.ghost.remove();
+    drag = null;
+    document.querySelectorAll('.shell').forEach(function(s){ s.classList.remove('hot'); });
+    var nuc = document.getElementById('nucleus');
+    if(nuc) nuc.classList.remove('hot');
+    var z = zoneAt(ev.clientX, ev.clientY);
+    if(!z) return;
+    drop(kind, z.getAttribute('data-zone'), ev.clientX, ev.clientY);
+  }
+
+  function drop(kind, zone, x, y){
+    var nuc = document.getElementById('nucleus');
+    var color = kind === 'p' ? '#ff5a6e' : kind === 'n' ? '#8d9bb5' : '#3ea0ff';
+    if(kind === 'p' || kind === 'n'){
+      if(zone !== 'nucleus'){ miss(x, y, zone, t('wrongZone')); return; }
+      var key = kind === 'p' ? 'p' : 'n';
+      if(state.built[key] >= need()[key]){ miss(x, y, zone, t('needMore')); return; }
+      state.built[key]++;
+      state.score += 10;
+      beep(720, .12, 'triangle', .06);
+      burst(x, y, color);
+      setBubble(t('okNuc'), 'ok');
+      react('happy');
+      afterCorrect();
+      return;
+    }
+    if(zone === 'nucleus'){ miss(x, y, zone, t('wrongZone')); return; }
+    var target = zone;
+    var r = remaining();
+    if(target === 'eK' && r.eK === 0 && r.eL > 0) target = 'eL';
+    if(target === 'eL' && r.eL === 0 && r.eK > 0) target = 'eK';
+    if(target === 'eK' && state.built.eK >= need().eK){ miss(x, y, zone, t('wrongFull')); return; }
+    if(target === 'eL' && state.built.eL >= need().eL){ miss(x, y, zone, t('wrongFull')); return; }
+    if(target === 'eK') state.built.eK++; else state.built.eL++;
+    state.score += 10;
+    beep(880, .12, 'sine', .06);
+    burst(x, y, color);
+    setBubble(t('okShell'), 'ok');
+    react('happy');
+    afterCorrect();
+  }
+
+  function miss(x, y, zone, message){
+    state.wrong++;
+    state.score = Math.max(0, state.score - 5);
+    var el = zone === 'nucleus' ? document.getElementById('nucleus') : document.querySelector('.shell[data-zone="' + zone + '"]');
+    if(el){ el.classList.add('bad'); setTimeout(function(){ el.classList.remove('bad'); }, 340); }
+    setBubble(message, 'bad');
+    react('sad');
+    beep(180, .18, 'sawtooth', .05);
+    var sc = document.getElementById('score');
+    if(sc) sc.textContent = state.score;
+  }
+
+  function afterCorrect(){
+    var sc = document.getElementById('score');
+    if(sc) sc.textContent = state.score;
+    paint();
+    if(!stageComplete()) return;
+    chord([660, 880, 1100]);
+    setTimeout(function(){
+      if(state.stage < STAGES.length - 1){
+        state.stage++;
+        state.built = { p:0, n:0, eK:0, eL:0 };
+        render();
+        setBubble(t('stageDone'), 'ok');
+        setTimeout(function(){ setBubble(t('asks')[state.stage]); }, 1500);
+      }else{
+        state.done = true;
+        finish();
+      }
+    }, 750);
+  }
+
+  function finish(){
+    var stars = state.wrong === 0 ? 3 : state.wrong <= 2 ? 2 : 1;
+    var over = document.createElement('div');
+    over.className = 'over';
+    over.innerHTML = ''
+      + '<div class="sheet">'
+      +   '<div class="stars">'
+      +     '<span class="' + (stars >= 1 ? 'on' : '') + '">★</span>'
+      +     '<span class="' + (stars >= 2 ? 'on' : '') + '">★</span>'
+      +     '<span class="' + (stars >= 3 ? 'on' : '') + '">★</span>'
+      +   '</div>'
+      +   '<h2>' + t('doneTitle') + '</h2>'
+      +   '<p>' + t('doneBody') + '</p>'
+      +   '<div class="summary">'
+      +     '<span class="pill">' + t('score') + ': ' + state.score + '</span>'
+      +     '<span class="pill">' + t('wrong') + ': ' + state.wrong + '</span>'
+      +     '<span class="pill">' + t('stars') + ': ' + stars + '/3</span>'
+      +   '</div>'
+      +   '<button class="btn btn--gold" id="again" style="font-size:16px;padding:10px 18px">' + t('replay') + '</button>'
+      + '</div>';
+    document.body.appendChild(over);
+    chord([880, 1100, 1320, 1760]);
+    document.getElementById('again').onclick = function(){
+      over.remove();
+      state.stage = 0; state.score = 0; state.wrong = 0; state.done = false;
+      state.built = { p:0, n:0, eK:0, eL:0 };
+      render();
+    };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
