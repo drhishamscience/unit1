@@ -86,3 +86,26 @@ Apps Script (both projects, same flow):
   the preview: a character, finger drag and drop, stages, juice, an end screen. One lesson at a time, screenshots
   of real drag play before moving on.
 - Nothing in the preview writes to the board, and it does not touch locks, attempts, ticks or student records.
+
+## Lesson 1 game: the 3D build (current)
+
+- File `atom-mission-3d.html` at repo root, https://drhishamscience.github.io/unit1/atom-mission-3d.html
+  (the earlier 2D build is still at `atom-mission.html`; he rejected 2D and asked for 3D).
+- Self-contained: three.js r160 UMD is inlined in the first script tag, the game is the second script tag.
+  Source of truth for the game code: the `game3d.js` + `shell3d.html` pair used to build the file, or edit the
+  second script tag directly. Rebuild by concatenating shell + three.min.js + game3d.js (702 KB total).
+- Scene: `world` group (atom, tray, hero) scaled to the viewport width in `resize()`; camera fov 50 at (0,1.05,8.4)
+  looking at (0,0.05,0); nucleus target is a sphere of radius 0.5 with a gold outline torus; K ring radius 1.2,
+  L ring 1.75; tray particles at y -2.3, x -1.05/0/1.05, z 1.15.
+- Input: pointer events on the canvas (`touch-action:none`), drag plane z = TRAY_Z, drop test in screen space
+  (nucleus = projected centre + radius, shells = min distance to the projected ring polyline, 52 px tolerance).
+- `window.__g` exposes camera, world, atom, trayGroup, hero, ringK, ringL and `reframe({cam,look,fov,atomY,trayY,scale})`
+  for tuning framing without a rebuild. `?debug` adds an fps readout; `window.__fps` is the rolling fps.
+- Measured on a 390x844 phone viewport: 60 fps idle, about 41 fps during rapid drags (cloud browser, software GL).
+
+## Deploying a file larger than 256 KB
+
+The tools CLI caps `--script-file` at 256 KB, and its file upload renames the file, so for the 700 KB game build:
+gzip the HTML, base64 it, send it in two `window.__B += "..."` chunks, then a third call inflates it with
+`DecompressionStream('gzip')`, wraps it as `new File([text],'atom-mission-3d.html')` and dispatches `change` on the
+GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the build agent's workspace.
