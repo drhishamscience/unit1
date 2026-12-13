@@ -109,3 +109,15 @@ The tools CLI caps `--script-file` at 256 KB, and its file upload renames the fi
 gzip the HTML, base64 it, send it in two `window.__B += "..."` chunks, then a third call inflates it with
 `DecompressionStream('gzip')`, wraps it as `new File([text],'atom-mission-3d.html')` and dispatches `change` on the
 GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the build agent's workspace.
+
+### Framing rules in the 3D build (do not break these)
+
+- `resize()` fits the world to the viewport: `s = min(halfH / 1.95, halfV / 1.9, 1.55)`, where
+  `halfV = tan(fov/2) * (camera.z - 0.3)` and `halfH = halfV * aspect`. 1.95 is the half-width the widest
+  (L) ring needs with margin.
+- `placeHero()` then puts the mascot's centre at 72% of the viewport width by projecting two probe points, so
+  the whole character (body, gold ring, spark) stays on screen at any width. Clamped to 0.35..1.25 world.
+- Tray labels are positioned from the chip's *world* position (`getWorldPosition`) plus 44 px, so they sit
+  below the sphere instead of on it. Using the local position was a bug that put them over the sphere.
+- Checked with the mascot, tray and rings measured in page (Box3 projected to screen): 320x640, 360x900 and
+  390x844 all keep the character at least 24 px from the right edge and the chips inside the viewport.
