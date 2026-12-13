@@ -335,6 +335,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
         builtMeshes[which].push(e);
       }
     });
+    Object.keys(trayItems).forEach(function (k) { trayItems[k].mesh.visible = true; });
     // rings visible as soon as the stage needs them
     var st = STAGES[state.stage];
     ringK.visible = !!st.shells;
@@ -490,7 +491,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   }
 
   function onDown(ev) {
-    if (state.done) return;
+    if (state.done || drag) return;
     var kind = hitTray(ev.clientX, ev.clientY);
     if (!kind) return;
     ev.preventDefault();
@@ -569,6 +570,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       var target = atom.localToWorld(nucleonPosition(idx));
       tweenTo(d.ghost, target, 200, function () {
         scene.remove(d.ghost);
+        d.item.mesh.visible = true;
         burstAt(target, color);
         beep(720, 0.12, 'triangle', 0.06);
         afterCorrect();
@@ -591,6 +593,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
     var pos = ringPoint(which, state.built[which] - 1, state.built[which]);
     tweenTo(d.ghost, pos, 220, function () {
       scene.remove(d.ghost);
+      d.item.mesh.visible = true;
       burstAt(pos, color);
       beep(880, 0.12, 'sine', 0.06);
       afterCorrect();
