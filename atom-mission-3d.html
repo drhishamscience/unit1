@@ -168,9 +168,9 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   renderer.setClearColor(0x000000, 0);
 
   var scene = new THREE.Scene();
-  var camera = new THREE.PerspectiveCamera(50, 1, 0.1, 120);
-  camera.position.set(0, 1.05, 8.4);
-  camera.lookAt(0, 0.05, 0);
+  var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 120);
+  camera.position.set(0, 1.15, 9.6);
+  camera.lookAt(0, 0.1, 0);
 
   scene.add(new THREE.HemisphereLight(0xffffff, 0x8fa6c8, 1.15));
   var keyLight = new THREE.DirectionalLight(0xffffff, 1.05); keyLight.position.set(3.5, 6, 5); scene.add(keyLight);
@@ -198,7 +198,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   scene.add(world);
 
   var atom = new THREE.Group();
-  atom.position.set(0, 0.35, 0);
+  atom.position.set(0, 0.45, 0);
   world.add(atom);
 
   var nucleus = new THREE.Group();
@@ -237,7 +237,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
   /* character */
   var hero = new THREE.Group();
-  hero.position.set(0.9, -0.6, 1.1);
+  hero.position.set(0.9, -0.95, 1.1);
   hero.scale.setScalar(0.78);
   world.add(hero);
   var heroBody = new THREE.Mesh(SPHERE, MAT.body); heroBody.scale.setScalar(0.44); hero.add(heroBody);
@@ -417,7 +417,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
       var item = trayItems[el.dataset.kind];
       if (!item) return;
       var p = project(item.mesh.position.clone());
-      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 38) + 'px)';
+      el.style.transform = 'translate(-50%,0) translate(' + p.x + 'px,' + (p.y + 42) + 'px)';
       el.style.left = '0px'; el.style.top = '0px';
     });
   }
@@ -674,13 +674,37 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
   var fps = { frames: 0, last: performance.now(), value: 0 };
   window.__fps = 0;
 
+  function placeHero() {
+    world.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    var probeA = new THREE.Vector3(0, -0.95, 1.1);
+    var probeB = new THREE.Vector3(1, -0.95, 1.1);
+    probeA.applyMatrix4(world.matrixWorld).project(camera);
+    probeB.applyMatrix4(world.matrixWorld).project(camera);
+    var ax = (probeA.x * 0.5 + 0.5) * window.innerWidth;
+    var bx = (probeB.x * 0.5 + 0.5) * window.innerWidth;
+    var perUnit = bx - ax;
+    var target = window.innerWidth * 0.72;
+    if (perUnit > 0.001) {
+      var wx = (target - ax) / perUnit;
+      hero.position.x = Math.max(0.35, Math.min(1.25, wx));
+    }
+  }
+
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     var aspect = w / h;
-    world.scale.setScalar(Math.max(0.8, Math.min(1.45, (1.15 * aspect) / 0.462)));
+    var halfV = Math.tan((camera.fov * Math.PI / 180) / 2) * (camera.position.z - 0.3);
+    var halfH = halfV * aspect;
+    var s = Math.min(halfH / 1.95, halfV / 1.9, 1.55);
+    s = Math.max(0.62, s);
+    world.scale.setScalar(s);
+    world.updateMatrixWorld(true);
+    camera.updateMatrixWorld(true);
+    placeHero();
   }
   window.addEventListener('resize', resize);
   resize();
@@ -692,7 +716,7 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
     ringK.userData.orbit.rotation.z += dt * 0.55;
     ringL.userData.orbit.rotation.z += dt * 0.38;
-    hero.position.y = -0.6 + Math.sin(now / 620) * 0.05;
+    hero.position.y = -0.95 + Math.sin(now / 620) * 0.05;
     hero.rotation.y = Math.sin(now / 1400) * 0.22;
     heroSpark.position.y = 0.42 + Math.sin(now / 480) * 0.06;
 
