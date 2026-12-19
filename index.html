@@ -494,6 +494,8 @@ react/cjs/react-jsx-runtime.production.min.js:
     if (!name) return;
     if (!document.querySelector('#root .hub-lessons')) return;
     shown = true;
+    var sw = document.getElementById('upk-switch');
+    if (sw) sw.style.display = 'none';
     var el = build(name);
     document.body.appendChild(el);
     var one = el.querySelector('#upk-1');
@@ -501,6 +503,8 @@ react/cjs/react-jsx-runtime.production.min.js:
       el.remove();
       window.scrollTo(0, 0);
       addSwitch();
+      var s2 = document.getElementById('upk-switch');
+      if (s2) s2.style.display = '';
     });
     var who = el.querySelector('#upk-who');
     if (who) who.addEventListener('click', function () {
@@ -510,18 +514,18 @@ react/cjs/react-jsx-runtime.production.min.js:
   }
 
   function addSwitch() {
-    var head = document.querySelector('#root .hub-head');
-    if (!head || document.getElementById('upk-switch')) return;
+    if (document.getElementById('upk-switch')) return;
     var b = document.createElement('button');
     b.type = 'button';
     b.id = 'upk-switch';
-    b.className = 'hub-who';
+    b.className = 'hub-back';
+    b.setAttribute('style', 'position:fixed;inset-block-end:14px;inset-inline-start:14px;z-index:2147482000;background:#fff;box-shadow:0 4px 0 var(--ink)');
     b.textContent = 'الوحدات';
     b.addEventListener('click', function () {
       shown = false;
       show();
     });
-    head.appendChild(b);
+    document.body.appendChild(b);
   }
 
   function tick() { try { show(); } catch (e) {} }
