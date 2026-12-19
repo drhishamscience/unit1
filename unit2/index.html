@@ -11,6 +11,10 @@
 .u2-head{margin-top:26px}
 a.hub-card{text-decoration:none}
 .hub-card--u2 .hub-card-num{background:var(--teal)}
+.hub-act--exam{background:#fff2f6;box-shadow:0 6px 0 #e8407a}
+.hub-act--exam .hub-act-title{color:#b3184f}
+.hub-act--exam .hub-act-kind{background:#ffe4ec;color:#b3184f;border-color:#e8407a}
+.hub-act--exam .hub-act-go{background:#e8407a}
 .u2-back{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
 .u2-step{border:3px solid var(--ink);border-radius:20px;background:#fff;padding:clamp(12px,3vw,18px);box-shadow:0 6px #12233d24}
 .u2-step h3{margin:0 0 6px;font-family:"Baloo Bhaijaan 2",sans-serif;font-size:clamp(18px,4.4vw,22px)}
@@ -193,7 +197,7 @@ window.ACTS.u2electric = [
      '<b>سلسلة معدنية</b> بتلامس الأرض في عربيات الوقود لتفريغ الشحنات الساكنة.'
    ]}
   ]},
-{ id:'el-quiz', type:'quiz', kind:'كويز', title:'سباق الشحنات', desc:'كويز ١٠ أسئلة بتايمر وشرح بعد كل إجابة', tone:'#7c5cff', color:'#efe9ff' },
+{ id:'el-quiz', type:'quiz', kind:'كويز', title:'سباق الشحنات', desc:'كويز ١٠ أسئلة بتايمر وشرح بعد كل إجابة', tone:'#e8407a', color:'#ffe4ec' },
 { id:'el-sim', type:'sim', kind:'تجربة', title:'جرّب الدلك بنفسك', desc:'دلك الساق وقربها من القصاصات، وشوف الشحنة بتتولد إزاي والكشاف بيقول إيه.', tone:'#00b8a9', color:'#e6faf5',
   steps:[
    { title:'١) ساق أبونيت + صوف', text:'دلك ساق الأبونيت بقطعة صوف. الأبونيت بيكتسب إلكترونات من الصوف، فبيشحن <b>سالب</b> والصوف بيشحن <b>موجب</b>.',
@@ -271,7 +275,7 @@ window.ACTS.u2magnet = [
      'التلوث الكهرومغناطيسي من القضايا المرتبطة باستخدامات المغناطيس في حياتنا.'
    ]}
   ]},
-{ id:'mg-quiz', type:'quiz', kind:'كويز', title:'سباق المغناطيس', desc:'كويز ١٠ أسئلة بتايمر وشرح بعد كل إجابة', tone:'#7c5cff', color:'#efe9ff' },
+{ id:'mg-quiz', type:'quiz', kind:'كويز', title:'سباق المغناطيس', desc:'كويز ١٠ أسئلة بتايمر وشرح بعد كل إجابة', tone:'#e8407a', color:'#ffe4ec' },
 { id:'mg-sim', type:'sim', kind:'تجربة', title:'جرّب الأقطاب وخطوط المجال', desc:'قرّب الأقطاب من بعض، شوف خطوط المجال، واعرف إيه اللي بيحصل لو كسرت المغناطيس.', tone:'#00b8a9', color:'#e6faf5',
   steps:[
    { title:'١) أقوى جذب عند الأقطاب', text:'اغمس قضيب مغناطيسي في برادة حديد: البرادة بتتعلق <b>بكثافة أكبر عند الطرفين</b>، وده معناه إن المجال أقوى عند القطبين.',
@@ -350,7 +354,7 @@ window.ACTS.u2gravity = [
      'الأقمار الصناعية بتفضل في مدارها بفضل <b>جاذبية الأرض</b> (الحركة المدارية).'
    ]}
   ]},
-{ id:'gr-quiz', type:'quiz', kind:'كويز', title:'سباق الجاذبية', desc:'كويز ١٠ أسئلة بتايمر وشرح بعد كل إجابة', tone:'#7c5cff', color:'#efe9ff' },
+{ id:'gr-quiz', type:'quiz', kind:'كويز', title:'سباق الجاذبية', desc:'كويز ١٠ أسئلة بتايمر وشرح بعد كل إجابة', tone:'#e8407a', color:'#ffe4ec' },
 { id:'gr-sim', type:'sim', kind:'تجربة', title:'جرّب الجاذبية والوزن', desc:'شوف ليه كل حاجة بتقع، وإزاي الوزن بيتغير من كوكب لكوكب، والمد والجزر.', tone:'#00b8a9', color:'#e6faf5',
   steps:[
    { title:'١) كل حاجة بتقع لتحت', text:'افلت جسم من إيدك: بيقع ناحية <b>مركز الأرض</b>. القوة اللي بتشده هي قوة الجاذبية الأرضية، وبتأثر على الأجسام كلها بنفس الاتجاه.',
@@ -405,6 +409,9 @@ window.LESSONS = [
 ];
 window.LESSONS.forEach(function(l){
   l.acts.forEach(function(a){ if (a.type === 'quiz') a.bank = window.BANK[l.id] || []; });
+  var q = l.acts.filter(function(a){ return a.type === 'quiz'; });
+  var rest = l.acts.filter(function(a){ return a.type !== 'quiz'; });
+  l.acts = q.concat(rest);
 });
 
 /* الوحدة الثانية: مجالات القوى — منصة د. هشام (أولى إعدادي) */
@@ -524,7 +531,7 @@ function viewLesson(id){
   var locked = isLocked(id);
   var acts = l.acts.map(function(a){
     var kindColor = a.color || '#eaf2ff';
-    return '<button type="button" class="hub-act' + (locked ? ' hub-act--locked' : '') + '" data-act-id="' + a.id + '">' +
+    return '<button type="button" class="hub-act' + (locked ? ' hub-act--locked' : '') + (a.type === 'quiz' ? ' hub-act--exam' : '') + '" data-act-id="' + a.id + '">' +
       '<span class="hub-act-top"><span class="hub-act-kind" style="background:' + kindColor + '">' + esc(a.kind) + '</span>' +
       (locked ? '<span class="hub-act-done hub-act-done--locked">لسه مقفول</span>' : '') + '</span>' +
       '<span class="hub-act-title">' + esc(a.title) + '</span>' +
