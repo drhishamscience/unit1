@@ -500,12 +500,28 @@ react/cjs/react-jsx-runtime.production.min.js:
     if (one) one.addEventListener('click', function () {
       el.remove();
       window.scrollTo(0, 0);
+      addSwitch();
     });
     var who = el.querySelector('#upk-who');
     if (who) who.addEventListener('click', function () {
       try { localStorage.removeItem(KEY); } catch (e) {}
       location.reload();
     });
+  }
+
+  function addSwitch() {
+    var head = document.querySelector('#root .hub-head');
+    if (!head || document.getElementById('upk-switch')) return;
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'upk-switch';
+    b.className = 'hub-who';
+    b.textContent = 'الوحدات';
+    b.addEventListener('click', function () {
+      shown = false;
+      show();
+    });
+    head.appendChild(b);
   }
 
   function tick() { try { show(); } catch (e) {} }
