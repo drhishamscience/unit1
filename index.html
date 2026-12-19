@@ -441,5 +441,87 @@ react/cjs/react-jsx-runtime.production.min.js:
    *)
 */
 </script>
+<script>
+/* شاشة اختيار الوحدة — بتظهر بعد ما الطالب يكتب اسمه */
+(function () {
+  var KEY = 'unit1-student.v1';
+  var shown = false;
+
+  function studentName() {
+    try { return (localStorage.getItem(KEY) || '').trim(); } catch (e) { return ''; }
+  }
+  function esc(s) {
+    return String(s || '').replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function build(name) {
+    var el = document.createElement('div');
+    el.id = 'unit-picker';
+    el.className = 'atom-wrap hub';
+    el.setAttribute('style', 'position:fixed;inset:0;z-index:2147483000;overflow-y:auto;border-radius:0');
+    el.innerHTML =
+      '<div class="hub-head">' +
+        '<span class="hub-brand">د. هشام</span>' +
+        '<span class="hub-grade">علوم • أولى إعدادي • الترم الأول</span>' +
+        '<button type="button" class="hub-who" id="upk-who">' + esc(name) + ' • تغيير</button>' +
+      '</div>' +
+      '<p class="a3-kicker">منصة العلوم</p>' +
+      '<h1 class="hub-title">اختار الوحدة</h1>' +
+      '<p class="a3-lead">المنهج مقسوم لوحدتين. اختار الوحدة اللي عايز تذاكرها، وتقدر ترجع تغيّرها في أي وقت.</p>' +
+      '<div class="hub-lessons">' +
+        '<button type="button" class="hub-card" id="upk-1">' +
+          '<span class="hub-card-num">١</span>' +
+          '<span class="hub-card-title">الوحدة الأولى</span>' +
+          '<span class="hub-card-desc">«المادة» — تركيب الذرة، الجدول الدوري، المادة وخصائصها، الروابط الكيميائية.</span>' +
+          '<span class="hub-card-foot"><span class="hub-card-count">٤ دروس</span></span>' +
+        '</button>' +
+        '<a class="hub-card" id="upk-2" href="unit2/" style="text-decoration:none">' +
+          '<span class="hub-card-num">٢</span>' +
+          '<span class="hub-card-title">الوحدة التانية</span>' +
+          '<span class="hub-card-desc">«مجالات القوى» — القوى الكهربية، القوى المغناطيسية، قوى الجاذبية.</span>' +
+          '<span class="hub-card-foot"><span class="hub-card-count">٣ دروس</span></span>' +
+        '</a>' +
+      '</div>' +
+      '<p class="a3-note">اكتب اسمك مرة واحدة، ونتيجة كل كويز بتوصل لـ د. هشام لوحده.</p>';
+    return el;
+  }
+
+  function show() {
+    if (shown || document.getElementById('unit-picker')) return;
+    var name = studentName();
+    if (!name) return;
+    if (!document.querySelector('#root .hub-lessons')) return;
+    shown = true;
+    var el = build(name);
+    document.body.appendChild(el);
+    var one = el.querySelector('#upk-1');
+    if (one) one.addEventListener('click', function () {
+      el.remove();
+      window.scrollTo(0, 0);
+    });
+    var who = el.querySelector('#upk-who');
+    if (who) who.addEventListener('click', function () {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      location.reload();
+    });
+  }
+
+  function tick() { try { show(); } catch (e) {} }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tick);
+  } else {
+    tick();
+  }
+  var n = 0;
+  var iv = setInterval(function () {
+    n += 1;
+    tick();
+    if (shown || n > 600) clearInterval(iv);
+  }, 300);
+})();
+
+</script>
 </body>
 </html>
