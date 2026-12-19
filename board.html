@@ -157,8 +157,8 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
 (function () {
     var API = 'https://script.google.com/macros/s/AKfycbwURIh5OFD5nV6IHO89h6gHHTBxKAUX79edNVlXO9tRnvPVjlsXifSDqpc-ry5GGZp_/exec';
     var STORE = 'unit1-board-key.v1';
-    var LESSON_NAMES = { table: 'الدرس الثاني: الجدول الدوري', matter: 'الدرس الثالث: المادة وخصائصها', bonds: 'الدرس الرابع: الروابط الكيميائية' };
-    var LESSON_ORDER = ['table', 'matter', 'bonds'];
+    var LESSON_NAMES = { table: 'الدرس الثاني: الجدول الدوري', matter: 'الدرس الثالث: المادة وخصائصها', bonds: 'الدرس الرابع: الروابط الكيميائية', u2electric: 'و٢ — الدرس الأول: القوى الكهربية', u2magnet: 'و٢ — الدرس الثاني: القوى المغناطيسية', u2gravity: 'و٢ — الدرس الثالث: قوى الجاذبية' };
+    var LESSON_ORDER = ['table', 'matter', 'bonds', 'u2electric', 'u2magnet', 'u2gravity'];
     var key = '';
     var state = { locks: {}, rows: [], best: [], visits: [] };
     var pending = null;
