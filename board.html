@@ -77,6 +77,9 @@ body {
 .chip--u1 { background: #e8f1ff; border-color: var(--blue); color: #1b5fa8; }
 .chip--u2 { background: #f1ecff; border-color: var(--violet); color: #5b3fd0; }
 .les { font-weight: 800; }
+.leswrap { display: inline-block; line-height: 1.4; }
+.leswrap .chip { display: inline-block; }
+.leswrap .les { display: block; }
 .legend { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; color: #3b4f6d; }
 .lock small { font-size: 11px; color: #6b7f9c; font-weight: 700; line-height: 1.6; }
 .tools { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -358,8 +361,8 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         return '';
     }
 
-    // الوحدة جنب الدرس: شيب «و١»/«و٢» + الدرس («الأول»…)، والاسم الكامل في التلميح.
-    // الشيب + «الأول» بيدخلوا في عرض الموبايل من غير ما العمود يتقطع.
+    // الوحدة جنب الدرس: شيب «و١»/«و٢» فوق اسم الدرس («الأول»…)، والاسم الكامل في التلميح.
+    // سطرين قصيرين عشان العمود يدخل في عرض الموبايل من غير ما يتقطع.
     function lessonCell(title) {
         var text = String(title || '').trim();
         if (!text) return '';
@@ -367,8 +370,9 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         var name = text.split(/[:：]/)[0].trim() || text;
         name = name.replace(/^الدرس\s+/, '') || name;
         var full = unit ? UNIT_NAMES[unit] + ' — ' + text : text;
-        return (unit ? '<span class="chip chip--u' + unit + '">' + UNIT_SHORT[unit] + '</span> ' : '') +
-            '<span class="les" title="' + esc(full) + '">' + esc(name) + '</span>';
+        return '<span class="leswrap" title="' + esc(full) + '">' +
+            (unit ? '<span class="chip chip--u' + unit + '">' + UNIT_SHORT[unit] + '</span>' : '') +
+            '<span class="les">' + esc(name) + '</span></span>';
     }
 
     function num(value) {
