@@ -358,12 +358,14 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
         return '';
     }
 
-    // الوحدة جنب الدرس: شيب «و١»/«و٢» + اسم الدرس، والاسم الكامل في التلميح.
+    // الوحدة جنب الدرس: شيب «و١»/«و٢» + الدرس («الأول»…)، والاسم الكامل في التلميح.
+    // الشيب + «الأول» بيدخلوا في عرض الموبايل من غير ما العمود يتقطع.
     function lessonCell(title) {
         var text = String(title || '').trim();
         if (!text) return '';
         var unit = unitOf(text);
         var name = text.split(/[:：]/)[0].trim() || text;
+        name = name.replace(/^الدرس\s+/, '') || name;
         var full = unit ? UNIT_NAMES[unit] + ' — ' + text : text;
         return (unit ? '<span class="chip chip--u' + unit + '">' + UNIT_SHORT[unit] + '</span> ' : '') +
             '<span class="les" title="' + esc(full) + '">' + esc(name) + '</span>';
