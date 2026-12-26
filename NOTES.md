@@ -121,3 +121,16 @@ GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the
   below the sphere instead of on it. Using the local position was a bug that put them over the sphere.
 - Checked with the mascot, tray and rings measured in page (Box3 projected to screen): 320x640, 360x900 and
   390x844 all keep the character at least 24 px from the right edge and the chips inside the viewport.
+
+## Questions and answer positions (2026-12-26)
+
+- Every question object is `{text, options:[4], answer:"<exact option text>", why}`. The answer is matched by
+  string equality with one of the options, so reordering `options` never needs `answer` changed.
+- `unit2/index.html` renders options in the stored order (no shuffle), so the stored position is what the student
+  sees. On 2026-12-26 every one of its 120 questions (90 quiz-bank + 15 sim asks + 15 game rounds) had the correct
+  answer first; they are now balanced (banks 8/8/7/7 per lesson, asks and rounds spread the same way), and lesson 2
+  (`u2magnet`) got 30 fresh bank questions. Keep new questions balanced across أ/ب/ج/د; never append a run of
+  answer-first questions there.
+- Unit 1 AR (`index.html`), Unit 1 EN (`unit1-en/`) and prep-2 (`unit-prep2/`) shuffle each question's options at
+  render, so the order stored in their Apps Script pools is not what students see. Those pools are still all
+  answer-first; they only need touching if that shuffle is ever removed.
