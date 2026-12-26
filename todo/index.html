@@ -88,6 +88,32 @@
   .status{font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin:6px 0 0}
   .status.err{color:#b42318}
   .tip{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.7}
+
+  #addBtn{width:100%;min-height:44px;padding:9px 14px;border:0;border-radius:12px;background:var(--brand);color:white;font:inherit;font-weight:750;cursor:pointer}
+  #lecturePicker{inset:auto 0 0;margin:0 auto;width:min(100%,555px);max-width:100%;max-height:90dvh;padding:16px 16px calc(12px + env(safe-area-inset-bottom));border:0;border-radius:22px 22px 0 0;color:var(--ink);box-shadow:0 10px 55px #0b2a3c45}
+  #lecturePicker::backdrop{background:#12202b80}
+  @media(min-width:601px){#lecturePicker{inset:0;margin:auto;border-radius:20px}}
+  .picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .picker-head h2,.picker-head h3{margin:0;font-size:18px}
+  .picker-head h3{font-size:15px}
+  #pickerClose{min-width:42px;min-height:42px;border:0;border-radius:50%;background:var(--brand-soft);color:var(--brand);cursor:pointer;font:inherit}
+  #manualForm{margin:12px 0 16px}
+  .picker-sub label{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+  .picker-sub input{accent-color:var(--brand)}
+  #lectureSearch{width:100%;margin-top:5px;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;color:var(--ink)}
+  #lectureResult,.picker-foot,#lectureImportStatus{font-size:12px;color:var(--muted);margin:5px 0}
+  #lectureList{list-style:none;margin:0;padding:0;max-height:min(40dvh,380px);overflow:auto;overscroll-behavior:contain}
+  #lectureList li{display:flex;gap:8px;align-items:center;justify-content:space-between;min-height:51px;border-bottom:1px solid var(--line);padding:4px 0}
+  #lectureList bdi{overflow-wrap:anywhere;font-size:14px}
+  .lecture-controls{display:flex;align-items:center;gap:4px;flex:none}
+  .lecture-controls button{border:0;border-radius:9px;padding:8px 7px;min-height:36px;background:var(--brand-soft);color:var(--brand);font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+  .lecture-controls button:disabled{background:#f1f3f6;color:#46535d;cursor:default}
+  .lecture-controls .study-mark{background:transparent;color:var(--muted);font-weight:500}
+  .picker-import{display:block;margin-top:8px;font-size:12px;color:var(--muted)}
+  .picker-import input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+  .picker-import{width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:3px;color:var(--brand)}
+  .picker-import:focus-within{outline:2px solid var(--brand);outline-offset:4px}
+  button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 </style>
 </head>
 <body>
@@ -98,6 +124,17 @@
 </header>
 
 <div id="app"></div>
+<dialog id="lecturePicker" aria-labelledby="pickerTitle">
+  <div class="picker-head"><h2 id="pickerTitle">إضافة مهمة</h2><button id="pickerClose" aria-label="اقفل الاختيار">✕</button></div>
+  <form id="manualForm" class="add"><input id="newTask" aria-label="اسم المهمة" placeholder="اكتب مهمة بنفسك" maxlength="140" enterkeyhint="done"><button>إضافة</button></form>
+  <div class="picker-head picker-sub"><h3>اختار محاضرة</h3><label><input type="checkbox" id="lectureAll"> اعرض الكل</label></div>
+  <input id="lectureSearch" type="search" placeholder="ابحث باسم المحاضرة" aria-label="ابحث باسم المحاضرة" autocomplete="off">
+  <p id="lectureResult" aria-live="polite"></p>
+  <ul id="lectureList" aria-label="المحاضرات"></ul>
+  <p class="picker-foot">علامة المذاكرة هنا بتتحفظ في المتصفح ده بس. المهمة اللي بتضيفها بتظهر في القايمة.</p>
+  <label class="picker-import">استيراد حالة المذاكرة من ملف خاص <input id="lectureImport" type="file" accept=".json,application/json"></label>
+  <p id="lectureImportStatus" role="status"></p>
+</dialog>
 <div class="status" id="status"></div>
 
 <script>
@@ -109,6 +146,9 @@
   var API = "https://jsonstorage.com/" + BIN;
   var LS_ID = "todo_pid_v1", LS_NAME = "todo_pname_v1";
   var POLL_MS = 20000;
+
+  var LECTURES = ["Liver 2", "Arterial supply of the GIT", "Venous drainage of the GIT", "Anterior abdominal wall 1", "Peritoneum 1", "Peritoneum 2", "Development of the foregut", "Development of the midgut and hindgut", "Histology of small and large intestine", "Liver and gall bladder", "Continence and Defecation", "Pancreas", "Energy Balance", "BMR & Factors Affecting", "Regulation of Food Intake", "Nutritional Aspects of Obesity & Starvation", "Metabolic Aspects of Exercise", "Glycogen metabolism and Gluconeogenesis", "Lipolysis and fatty acid oxidation", "Fatty acid synthesis and lipogenesis", "Ketone body metabolism", "Cholesterol metabolism", "General protein metabolism", "Amino acid metabolism", "Metabolic interrelation between carbohydrate, lipid and protein metabolism and metabolic integration in the fed state, fasting state and starvation", "Nucleotide metabolism", "Water soluble vitamins", "Fat-soluble vitamins", "Minerals", "Fasciola, Heterophyes, & Hymenolepis", "Viral infection of GIT", "Antiemetic drugs", "Inflammatory bowel diseases", "Acute and chronic Hepatitis", "Macronutrients and the health of populations", "Micronutrients and the health of populations", "Intestinal obstruction", "Small intestine", "Anterior abdominal wall 2", "Intestinal Absorption", "Liver and Biliary system", "Regulation of Temperature", "Diabetes mellitus: Biochemical changes and laboratory diagnosis", "Ancylostoma & Strongyloides", "Hepatointestinal schistosomes", "Bacterial infection of GIT 1", "Bacterial infection of GIT 2", "Viral infections of the liver", "Treatment of peptic ulcer", "GIT neoplasia", "Liver cirrhosis & Hepatocellular carcinoma", "Oral cavity 2", "Oral cavity (lip & tongue)", "Salivary glands and exocrine pancreas", "Large Intestine - Motility & Secretion", "Ascaris, Enterobius, & Trichuris", "Giardia, Cryptosporidium, & Entamoeba", "Bacterial infection of GIT 3", "Drugs increasing GIT motility", "Drugs for diarrhea", "Malabsorption & pancreatic diseases"];
+  var LS_STUDIED = "todo_lecture_marks_v1:";
 
   var state = { v: 1, people: {} };
   var me = null;           // {id, name}
@@ -167,7 +207,7 @@
         '<input id="nameIn" type="text" placeholder="مثال: أحمد" autocomplete="name" maxlength="24">' +
         '<button id="nameGo">يلا نبدأ</button>' +
       '</div>' +
-      '<div class="tip">مش محتاج تسجيل دخول. اللينك واحد للكل، وكل واحد بيعدّل مهامه هو بس.</div>';
+      '<div class="tip">مش محتاج تسجيل دخول. القايمة مشتركة؛ ما تحطش فيها بيانات خاصة.</div>';
     var inp = document.getElementById("nameIn");
     var go = document.getElementById("nameGo");
     function submit(){
@@ -189,8 +229,6 @@
   function render(){
     if (!me || !state.people[me.id]) { renderGate(); return; }
     var my = state.people[me.id];
-    var prevInp = document.getElementById("newTask");
-    var keep = prevInp ? { v: prevInp.value, f: (document.activeElement === prevInp) } : null;
     var tasks = (my.tasks || []).slice().sort(function(a, b){
       return (a.done === b.done) ? (a.ts - b.ts) : (a.done ? 1 : -1);
     });
@@ -211,9 +249,9 @@
     var html = "";
     html += '<div class="card">';
     html += '<h2>مهامي — ' + esc(my.name) + '</h2>';
-    html += '<div class="add"><input id="newTask" type="text" placeholder="اكتب مهمة جديدة…" maxlength="140" enterkeyhint="done"><button id="addBtn">إضافة</button></div>';
+    html += '<button id="addBtn" type="button">+ إضافة مهمة</button>';
     if (!tasks.length){
-      html += '<div class="empty">لسه مفيش مهام. اكتب أول واحدة فوق.</div>';
+      html += '<div class="empty">لسه مفيش مهام. اختار محاضرة أو اكتب مهمة بنفسك.</div>';
     } else {
       html += '<ul class="tasks">';
       tasks.forEach(function(t){
@@ -247,7 +285,7 @@
       var isMe = (id === me.id);
       html += '<div class="prog">' +
         '<div class="person"><b>' + esc(p.name) + (isMe ? ' <span style="color:#6b7c8c;font-weight:600;font-size:12px">(أنت)</span>' : '') + '</b>' +
-        '<span class="num">' + d + ' / ' + ts.length + '</span></div>' +
+        '<span class="num" dir="ltr">' + d + ' / ' + ts.length + '</span></div>' +
         '<div class="bar"><i style="width:' + pct + '%"></i></div>';
       if (ts.length){
         html += '<details><summary>مهامه (' + ts.length + ')</summary><ul class="plain">';
@@ -261,33 +299,92 @@
     html += '</div>';
 
     html += '<button class="share" id="shareBtn">انسخ لينك القايمة وابعته لأي حد</button>';
-    html += '<div class="tip">أي حد يفتح اللينك يكتب اسمه ويضيف مهامه. كل واحد بيعدّل مهامه هو بس، والتقدم بيتحدّث لوحده.</div>';
+    html += '<div class="tip">القايمة مشتركة والتقدم بيتحدّث تلقائي. ما تحطش فيها بيانات خاصة.</div>';
 
     $app.innerHTML = html;
     wire();
-    if (keep){
-      var ni = document.getElementById("newTask");
-      if (ni){ ni.value = keep.v; if (keep.f) ni.focus(); }
-    }
+    if (picker.open) renderPicker();
   }
 
-  function wire(){
-    var inp = document.getElementById("newTask");
-    var addBtn = document.getElementById("addBtn");
-    function add(){
-      var v = (inp.value || "").trim();
-      if (!v) { inp.focus(); return; }
-      var my = mine();
-      my.tasks = my.tasks || [];
-      my.tasks.push({ id: uid(), title: v.slice(0, 140), done: false, ts: Date.now() });
-      my.updated = Date.now();
-      inp.value = "";
-      render(); save();
-      var again2 = document.getElementById("newTask");
-      if (again2) again2.focus();
+  var picker = document.getElementById("lecturePicker");
+  var search = document.getElementById("lectureSearch");
+  var showAll = document.getElementById("lectureAll");
+  var lectureList = document.getElementById("lectureList");
+  var manual = document.getElementById("newTask");
+  var importStatus = document.getElementById("lectureImportStatus");
+  function norm(t){ return String(t).normalize("NFKC").trim().replace(/\s+/g," ").toLowerCase(); }
+  var titleIndex = new Map(LECTURES.map(function(t){ return [norm(t),t]; }));
+  function studied(){
+    try { return new Set(JSON.parse(localStorage.getItem(LS_STUDIED + me.id)) || []); }
+    catch(e){ return new Set(); }
+  }
+  function storeStudied(set){ localStorage.setItem(LS_STUDIED + me.id, JSON.stringify(Array.from(set))); }
+  function taskTitles(){
+    var own = mine();
+    return new Set(((own && own.tasks) || []).map(function(t){ return norm(t.title); }));
+  }
+  function renderPicker(){
+    if (!mine()) return;
+    var own = taskTitles(), local = studied(), q = norm(search.value);
+    var items = LECTURES.filter(function(t){return (showAll.checked || !local.has(t)) && norm(t).includes(q);});
+    document.getElementById("lectureResult").textContent = items.length ? items.length + " محاضرة" : "مفيش محاضرات مطابقة.";
+    lectureList.innerHTML = items.map(function(t){
+      var added = own.has(norm(t)), done = local.has(t), lock = added || done;
+      var id = LECTURES.indexOf(t);
+      return '<li><bdi dir="auto">'+esc(t)+'</bdi><div class="lecture-controls">'+
+        '<button type="button" data-lecture="'+id+'"'+(lock?' disabled':'')+' aria-label="'+esc((added?'مضافة: ':done?'مذاكرة: ':'إضافة: ')+t)+'">'+(added?'اتضافت':done?'خلصت':'+ إضافة')+'</button>'+
+        '<button type="button" class="study-mark" data-study="'+id+'" aria-label="'+esc((done?'إلغاء علامة المذاكرة: ':'علّم كمذاكرة: ')+t)+'">'+(done?'إلغاء العلامة':'ذاكرتها')+'</button></div></li>';
+    }).join("");
+  }
+  function addTask(title, lecture){
+    var own = mine();
+    if (!own || !title) return false;
+    if (lecture && (taskTitles().has(norm(title)) || studied().has(title))) return false;
+    own.tasks = own.tasks || [];
+    own.tasks.push({id:uid(), title:lecture ? title : title.slice(0,140), done:false, ts:Date.now()});
+    own.updated = Date.now();
+    picker.close(); render(); save();
+    document.getElementById("addBtn").focus();
+    return true;
+  }
+  document.getElementById("pickerClose").addEventListener("click",function(){picker.close();});
+  search.addEventListener("input",renderPicker);
+  showAll.addEventListener("change",renderPicker);
+  document.getElementById("manualForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if (addTask(manual.value.trim(),false)) manual.value = "";
+    else manual.focus();
+  });
+  lectureList.addEventListener("click",function(e){
+    var button = e.target.closest("button");
+    if (!button || button.disabled) return;
+    if (button.hasAttribute("data-lecture")) addTask(LECTURES[Number(button.dataset.lecture)],true);
+    if (button.hasAttribute("data-study")){
+      var title = LECTURES[Number(button.dataset.study)], local = studied();
+      if (local.has(title)) local.delete(title); else local.add(title);
+      try { storeStudied(local); renderPicker(); }
+      catch (err) { importStatus.textContent = "المتصفح مش قادر يحفظ العلامة."; }
     }
-    if (addBtn) addBtn.addEventListener("click", add);
-    if (inp) inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); add(); } });
+  });
+  document.getElementById("lectureImport").addEventListener("change",async function(e){
+    var file = e.target.files[0];
+    if (!file || !mine()) return;
+    var profile = me.id;
+    try {
+      if (file.size > 25000) throw new Error();
+      var d = JSON.parse(await file.text());
+      if (me.id !== profile || d.version!==1 || !Array.isArray(d.completed) || d.completed.some(function(t){return !LECTURES.includes(t);})) throw new Error();
+      var set = studied(); d.completed.forEach(function(t){set.add(t);}); storeStudied(set);
+      importStatus.textContent = "اتحفظت حالة المذاكرة في المتصفح ده."; renderPicker();
+    } catch (err) { importStatus.textContent = "مقدرتش أقرأ الملف. اختار ملف حالة المذاكرة الصحيح."; }
+    e.target.value = "";
+  });
+
+  function wire(){
+    document.getElementById("addBtn").addEventListener("click", function(){
+      showAll.checked = false; search.value = ""; importStatus.textContent = "";
+      renderPicker(); picker.showModal(); search.focus();
+    });
 
     var list = $app.querySelector("ul.tasks");
     if (list){
@@ -302,6 +399,12 @@
         if (act === "toggle"){
           t.done = !t.done;
           t.doneAt = t.done ? Date.now() : null;
+          var title = titleIndex.get(norm(t.title));
+          if (title) {
+            var local = studied();
+            if (t.done) local.add(title); else local.delete(title);
+            try { storeStudied(local); } catch(e) {}
+          }
           my.updated = Date.now();
           render(); save();
         } else if (act === "edit"){
