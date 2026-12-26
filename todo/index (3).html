@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>قايمة المهام</title>
+<style>
+  :root{
+    --bg:#f2f5f7; --card:#ffffff; --ink:#12202b; --muted:#6b7c8c;
+    --line:#e3e9ee; --brand:#0f766e; --brand-soft:#e6f4f1; --done:#9aa8b4;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,"Noto Naskh Arabic","Helvetica Neue",sans-serif;
+    font-size:16px; line-height:1.5;
+    padding:14px 12px calc(28px + env(safe-area-inset-bottom));
+    max-width:600px; margin:0 auto;
+  }
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 2px 14px}
+  h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.2px}
+  .who{
+    display:flex;align-items:center;gap:6px;background:var(--brand-soft);color:var(--brand);
+    border:0;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer
+  }
+  .card{background:var(--card);border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(16,40,60,.06),0 6px 18px rgba(16,40,60,.05);margin-bottom:12px}
+  .card h2{font-size:14px;margin:0 0 10px;color:var(--muted);font-weight:700;letter-spacing:.2px}
+  .add{display:flex;gap:8px;margin-bottom:6px}
+  .add input{
+    flex:1;min-width:0;border:1.5px solid var(--line);background:#fbfcfd;border-radius:12px;
+    padding:12px 14px;font-size:16px;font-family:inherit;color:var(--ink);outline:none
+  }
+  .add input:focus{border-color:var(--brand);background:#fff}
+  .add button{
+    border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;font-size:15px;
+    padding:0 18px;font-family:inherit;cursor:pointer;white-space:nowrap
+  }
+  .add button:active{transform:scale(.97)}
+  ul.tasks{list-style:none;margin:8px 0 0;padding:0}
+  ul.tasks li{display:flex;align-items:flex-start;gap:10px;padding:11px 2px;border-bottom:1px solid var(--line)}
+  ul.tasks li:last-child{border-bottom:0}
+  .box{
+    flex:0 0 24px;width:24px;height:24px;margin-top:1px;border-radius:8px;border:2px solid #c8d4dd;
+    background:#fff;cursor:pointer;display:grid;place-items:center;color:#fff;font-size:14px;line-height:1
+  }
+  .box.on{background:var(--brand);border-color:var(--brand)}
+  .t{flex:1;min-width:0;word-break:break-word;padding-top:1px}
+  li.done .t{color:var(--done);text-decoration:line-through}
+  .acts{display:flex;gap:2px;flex:0 0 auto}
+  .acts button{border:0;background:transparent;color:#9fb0bd;font-size:15px;padding:4px 6px;cursor:pointer;font-family:inherit}
+  .empty{color:var(--muted);font-size:14px;padding:12px 2px 4px}
+  .person{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+  .person b{font-size:15px}
+  .person .num{font-variant-numeric:tabular-nums;font-weight:800;color:var(--brand);font-size:14px}
+  .bar{height:8px;border-radius:999px;background:#eef2f5;overflow:hidden;margin-bottom:4px}
+  .bar i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .35s ease}
+  .prog{padding:10px 0;border-bottom:1px solid var(--line)}
+  .prog:last-child{border-bottom:0;padding-bottom:0}
+  .prog .who2{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:4px}
+  details{margin-top:6px}
+  summary{font-size:13px;color:var(--muted);cursor:pointer;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:" ▾";font-size:10px}
+  details[open] summary::after{content:" ▴"}
+  ul.plain{list-style:none;margin:8px 0 0;padding:0;font-size:14px}
+  ul.plain li{display:flex;gap:8px;padding:5px 0;color:#41525f}
+  ul.plain li s{color:var(--done)}
+  ul.plain li .mk{flex:0 0 auto;font-size:13px}
+  .gate{padding:34px 18px;text-align:center}
+  .gate h2{font-size:19px;color:var(--ink);margin:0 0 6px;font-weight:800}
+  .gate p{color:var(--muted);font-size:14px;margin:0 0 18px}
+  .gate input{
+    width:100%;border:1.5px solid var(--line);background:#fbfcfd;border-radius:12px;padding:14px;
+    font-size:16px;font-family:inherit;text-align:center;outline:none;margin-bottom:10px
+  }
+  .gate input:focus{border-color:var(--brand);background:#fff}
+  .gate button{
+    width:100%;border:0;border-radius:12px;background:var(--brand);color:#fff;font-weight:800;
+    font-size:16px;padding:14px;font-family:inherit;cursor:pointer
+  }
+  .share{
+    width:100%;border:1.5px dashed #cfe0dc;background:#f7fbfa;color:var(--brand);border-radius:12px;
+    padding:11px;font-family:inherit;font-weight:700;font-size:14px;cursor:pointer;margin-top:2px
+  }
+  .status{font-size:12px;color:var(--muted);text-align:center;min-height:18px;margin:6px 0 0}
+  .status.err{color:#b42318}
+  .tip{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;line-height:1.7}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>قايمة المهام</h1>
+  <button class="who" id="whoBtn" hidden></button>
+</header>
+
+<div id="app"></div>
+<div class="status" id="status"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  var BIN = "-HW1MwWJbDe0PM";
+  var KEY = "ep7U2nSHJt8Ol0k3Igl_WiuEJiEAHocy";
+  var API = "https://jsonstorage.com/" + BIN;
+  var LS_ID = "todo_pid_v1", LS_NAME = "todo_pname_v1";
+  var POLL_MS = 20000;
+
+  var state = { v: 1, people: {} };
+  var me = null;           // {id, name}
+  var saving = false, again = false, lastSig = "";
+
+  var $app = document.getElementById("app");
+  var $status = document.getElementById("status");
+  var $who = document.getElementById("whoBtn");
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c];
+    });
+  }
+  function uid(){ return Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+  function setStatus(t, isErr){
+    $status.textContent = t || "";
+    $status.className = "status" + (isErr ? " err" : "");
+  }
+
+  function loadBin(){
+    return fetch(API + "?t=" + Date.now(), { cache: "no-store" }).then(function(r){
+      if (r.status === 404) return { v: 1, people: {} };
+      if (!r.ok) throw new Error("load " + r.status);
+      return r.json();
+    }).then(function(d){
+      if (!d || typeof d !== "object" || !d.people) d = { v: 1, people: {} };
+      return d;
+    });
+  }
+
+  function putBin(obj){
+    return fetch(API, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "X-Bin-Key": KEY },
+      body: JSON.stringify(obj)
+    }).then(function(r){
+      if (!r.ok) throw new Error("save " + r.status);
+      return r;
+    });
+  }
+
+  function mine(){
+    if (!me) return null;
+    return state.people[me.id] || null;
+  }
+
+  // ---------- rendering ----------
+
+  function renderGate(){
+    $who.hidden = true;
+    $app.innerHTML =
+      '<div class="card gate">' +
+        '<h2>اسمك إيه؟</h2>' +
+        '<p>اكتب اسمك الأول عشان تبدأ تضيف مهامك، والاسم بيتحفظ على جهازك.</p>' +
+        '<input id="nameIn" type="text" placeholder="مثال: أحمد" autocomplete="name" maxlength="24">' +
+        '<button id="nameGo">يلا نبدأ</button>' +
+      '</div>' +
+      '<div class="tip">مش محتاج تسجيل دخول. اللينك واحد للكل، وكل واحد بيعدّل مهامه هو بس.</div>';
+    var inp = document.getElementById("nameIn");
+    var go = document.getElementById("nameGo");
+    function submit(){
+      var n = (inp.value || "").trim().slice(0, 24);
+      if (!n){ inp.focus(); return; }
+      me = { id: uid(), name: n };
+      try { localStorage.setItem(LS_ID, me.id); localStorage.setItem(LS_NAME, me.name); } catch(e){}
+      var now = Date.now();
+      state.people = state.people || {};
+      state.people[me.id] = { id: me.id, name: me.name, joined: now, updated: now, tasks: [] };
+      render();
+      save();
+    }
+    go.addEventListener("click", submit);
+    inp.addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });
+    setTimeout(function(){ try { inp.focus(); } catch(e){} }, 150);
+  }
+
+  function render(){
+    if (!me || !state.people[me.id]) { renderGate(); return; }
+    var my = state.people[me.id];
+    var tasks = (my.tasks || []).slice().sort(function(a, b){
+      return (a.done === b.done) ? (a.ts - b.ts) : (a.done ? 1 : -1);
+    });
+    var doneN = tasks.filter(function(t){ return t.done; }).length;
+
+    $who.hidden = false;
+    $who.textContent = my.name + " • تغيير";
+    $who.onclick = function(){
+      var n = prompt("اسمك:", my.name);
+      if (n && n.trim()){
+        my.name = n.trim().slice(0, 24);
+        my.updated = Date.now();
+        try { localStorage.setItem(LS_NAME, my.name); } catch(e){}
+        render(); save();
+      }
+    };
+
+    var html = "";
+    html += '<div class="card">';
+    html += '<h2>مهامي — ' + esc(my.name) + '</h2>';
+    html += '<div class="add"><input id="newTask" type="text" placeholder="اكتب مهمة جديدة…" maxlength="140" enterkeyhint="done"><button id="addBtn">إضافة</button></div>';
+    if (!tasks.length){
+      html += '<div class="empty">لسه مفيش مهام. اكتب أول واحدة فوق.</div>';
+    } else {
+      html += '<ul class="tasks">';
+      tasks.forEach(function(t){
+        html += '<li class="' + (t.done ? "done" : "") + '" data-id="' + esc(t.id) + '">' +
+          '<div class="box ' + (t.done ? "on" : "") + '" data-act="toggle">' + (t.done ? "✓" : "") + '</div>' +
+          '<div class="t" data-act="edit">' + esc(t.title) + '</div>' +
+          '<div class="acts"><button data-act="del" title="حذف">✕</button></div>' +
+        '</li>';
+      });
+      html += '</ul>';
+      html += '<div class="empty" style="padding-top:10px">خلصت ' + doneN + ' من ' + tasks.length + '</div>';
+    }
+    html += '</div>';
+
+    // progress of everyone
+    var ids = Object.keys(state.people).filter(function(k){ return state.people[k] && state.people[k].id; });
+    ids.sort(function(a, b){
+      if (a === me.id) return -1;
+      if (b === me.id) return 1;
+      return (state.people[a].joined || 0) - (state.people[b].joined || 0);
+    });
+    html += '<div class="card"><h2>التقدم</h2>';
+    if (!ids.length){
+      html += '<div class="empty">لسه محدش دخل.</div>';
+    }
+    ids.forEach(function(id){
+      var p = state.people[id];
+      var ts = (p.tasks || []);
+      var d = ts.filter(function(t){ return t.done; }).length;
+      var pct = ts.length ? Math.round(d * 100 / ts.length) : 0;
+      var isMe = (id === me.id);
+      html += '<div class="prog">' +
+        '<div class="person"><b>' + esc(p.name) + (isMe ? ' <span style="color:#6b7c8c;font-weight:600;font-size:12px">(أنت)</span>' : '') + '</b>' +
+        '<span class="num">' + d + ' / ' + ts.length + '</span></div>' +
+        '<div class="bar"><i style="width:' + pct + '%"></i></div>';
+      if (ts.length){
+        html += '<details><summary>مهامه (' + ts.length + ')</summary><ul class="plain">';
+        ts.slice().sort(function(a, b){ return (a.done === b.done) ? (a.ts - b.ts) : (a.done ? 1 : -1); }).forEach(function(t){
+          html += '<li><span class="mk">' + (t.done ? "✅" : "⬜") + '</span><span>' + (t.done ? "<s>" + esc(t.title) + "</s>" : esc(t.title)) + '</span></li>';
+        });
+        html += '</ul></details>';
+      }
+      html += '</div>';
+    });
+    html += '</div>';
+
+    html += '<button class="share" id="shareBtn">انسخ لينك القايمة وابعته لأي حد</button>';
+    html += '<div class="tip">أي حد يفتح اللينك يكتب اسمه ويضيف مهامه. كل واحد بيعدّل مهامه هو بس، والتقدم بيتحدّث لوحده.</div>';
+
+    $app.innerHTML = html;
+    wire();
+  }
+
+  function wire(){
+    var inp = document.getElementById("newTask");
+    var addBtn = document.getElementById("addBtn");
+    function add(){
+      var v = (inp.value || "").trim();
+      if (!v) { inp.focus(); return; }
+      var my = mine();
+      my.tasks = my.tasks || [];
+      my.tasks.push({ id: uid(), title: v.slice(0, 140), done: false, ts: Date.now() });
+      my.updated = Date.now();
+      inp.value = "";
+      render(); save();
+      var again2 = document.getElementById("newTask");
+      if (again2) again2.focus();
+    }
+    if (addBtn) addBtn.addEventListener("click", add);
+    if (inp) inp.addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); add(); } });
+
+    var list = $app.querySelector("ul.tasks");
+    if (list){
+      list.addEventListener("click", function(e){
+        var li = e.target.closest("li[data-id]");
+        if (!li) return;
+        var id = li.getAttribute("data-id");
+        var my = mine();
+        var t = (my.tasks || []).filter(function(x){ return x.id === id; })[0];
+        if (!t) return;
+        var act = e.target.getAttribute("data-act") || (e.target.closest("[data-act]") && e.target.closest("[data-act]").getAttribute("data-act"));
+        if (act === "toggle"){
+          t.done = !t.done;
+          t.doneAt = t.done ? Date.now() : null;
+          my.updated = Date.now();
+          render(); save();
+        } else if (act === "edit"){
+          var v = prompt("عدّل المهمة:", t.title);
+          if (v !== null && v.trim()){
+            t.title = v.trim().slice(0, 140);
+            my.updated = Date.now();
+            render(); save();
+          }
+        } else if (act === "del"){
+          if (confirm("تحذف المهمة دي؟")){
+            my.tasks = my.tasks.filter(function(x){ return x.id !== id; });
+            my.updated = Date.now();
+            render(); save();
+          }
+        }
+      });
+    }
+
+    var sh = document.getElementById("shareBtn");
+    if (sh) sh.addEventListener("click", function(){
+      var url = location.href;
+      if (navigator.share){
+        navigator.share({ title: "قايمة المهام", url: url }).catch(function(){});
+      } else if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(url).then(function(){ setStatus("اتنسخ اللينك ✓"); }, function(){ setStatus(url); });
+      } else {
+        setStatus(url);
+      }
+    });
+  }
+
+  // ---------- saving ----------
+
+  function save(){
+    if (saving){ again = true; return; }
+    saving = true;
+    setStatus("بيتحفظ…");
+    var attempt = 0;
+
+    function step(){
+      attempt++;
+      var my = mine();
+      if (!my){ saving = false; return; }
+      var myUpdated = my.updated;
+      loadBin().then(function(fresh){
+        fresh.people = fresh.people || {};
+        fresh.people[me.id] = my;          // my own record is authoritative
+        return putBin(fresh);
+      }).then(function(){
+        return loadBin();
+      }).then(function(check){
+        var got = check.people && check.people[me.id];
+        if (got && got.updated === myUpdated){
+          state = check;
+          render();
+          setStatus("اتحفظ ✓");
+          saving = false;
+          if (again){ again = false; save(); }
+        } else if (attempt < 3){
+          setTimeout(step, 250 + Math.floor(Math.random() * 400));
+        } else {
+          saving = false;
+          setStatus("الشبكة مش مستقرة — جرّب تحفظ تاني", true);
+        }
+      }).catch(function(){
+        if (attempt < 2){
+          setTimeout(step, 800);
+        } else {
+          saving = false;
+          setStatus("مش قادر أحفظ دلوقتي — اتأكد من النت", true);
+        }
+      });
+    }
+    step();
+  }
+
+  // ---------- polling ----------
+
+  function refresh(){
+    if (saving || !me) return;
+    loadBin().then(function(d){
+      var sig = JSON.stringify(d);
+      if (sig === lastSig) return;
+      lastSig = sig;
+      // keep my unsaved local record if it is newer
+      var local = mine();
+      var remote = d.people && d.people[me.id];
+      if (local && remote && (local.updated || 0) > (remote.updated || 0)){
+        d.people[me.id] = local;
+      }
+      state = d;
+      if (!state.people[me.id]){
+        // bin was reset or expired: re-register me
+        state.people[me.id] = { id: me.id, name: me.name, joined: Date.now(), updated: Date.now(), tasks: [] };
+        render();
+        save();
+        return;
+      }
+      render();
+    }).catch(function(){
+      setStatus("مش قادر أوصل للسيرفر — هجرّب تاني", true);
+    });
+  }
+
+  // ---------- boot ----------
+
+  function boot(){
+    try {
+      var id = localStorage.getItem(LS_ID);
+      var nm = localStorage.getItem(LS_NAME);
+      if (id && nm) me = { id: id, name: nm };
+    } catch(e){}
+
+    setStatus("بيحمّل…");
+    loadBin().then(function(d){
+      state = d;
+      lastSig = JSON.stringify(d);
+      setStatus("");
+      if (me && !state.people[me.id]){
+        // returning visitor on a fresh/expired bin
+        state.people[me.id] = { id: me.id, name: me.name, joined: Date.now(), updated: Date.now(), tasks: [] };
+        render();
+        save();
+        return;
+      }
+      render();
+    }).catch(function(){
+      setStatus("مش قادر أوصل للسيرفر — اتأكد من النت وحدّث الصفحة", true);
+      render();
+    });
+
+    setInterval(refresh, POLL_MS);
+    document.addEventListener("visibilitychange", function(){
+      if (!document.hidden) refresh();
+    });
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
