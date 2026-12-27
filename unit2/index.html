@@ -420,6 +420,7 @@ var NAME_KEY = 'unit1-student.v1';
 var DONE_KEY = 'unit2-done.v1';
 var PROG_KEY = 'unit2-progress.v1';
 var LOCKS_KEY = 'unit2-locks.v1';
+var QSET_VERSION = 2; /* إصدار مجموعة الأسئلة الحالي — زوّده لما أسئلة الكويزات تتغير */
 var ATT = 2;
 var QN = 10, QTIME = 25, QPTS = 10, QBONUS = 5;
 
@@ -477,13 +478,21 @@ function isLocked(id){ return lockState[id] === false; }
 
 /* ---------- المحاولات ---------- */
 function doneMap(){ return load(DONE_KEY, {}); }
-function attempts(id){ var d = doneMap()[id]; return d && d.n ? d.n : 0; }
+/* محاولة مسجّلة على إصدار قديم من الأسئلة = منتهية، من غير ما نمسح الاسم ولا أي بيانات تانية */
+function staleAttempt(id){ var d = doneMap()[id]; return !!(d && d.n && d.v !== QSET_VERSION); }
+function attempts(id){
+  var d = doneMap()[id];
+  if (!d || !d.n || d.v !== QSET_VERSION) return 0;
+  return d.n;
+}
 function recordDone(id, score){
-  var d = doneMap(); var prev = d[id] || { n:0, score:0 };
-  d[id] = { n: Math.min(ATT, (prev.n || 0) + 1), score: Math.max(prev.score || 0, score), at: Date.now() };
+  var d = doneMap(); var prev = d[id];
+  if (!prev || prev.v !== QSET_VERSION) prev = { n:0, score:0 };
+  d[id] = { n: Math.min(ATT, (prev.n || 0) + 1), score: Math.max(prev.score || 0, score), at: Date.now(), v: QSET_VERSION };
   store(DONE_KEY, d);
 }
 function finishedLesson(id){ return attempts(id) >= ATT; }
+function resetAttempts(id){ var d = doneMap(); delete d[id]; store(DONE_KEY, d); }
 
 /* ---------- إطار الصفحة ---------- */
 function head(){
@@ -673,13 +682,20 @@ function actQuiz(lesson, a, t){
     stage().innerHTML = actHead(a, '<p class="a3-note">عندك ' + num(ATT) + ' محاولات في الدرس ده، وخلصتهم.</p>') +
       '<div class="atom-stage atom-over"><h2 class="atom-title atom-title--sm">خلصت الدرس ده</h2>' +
       '<p class="atom-lead">أحسن نتيجة ليك: ' + num(best) + ' نقطة</p>' +
-      '<button type="button" class="atom-cta atom-cta--primary" data-back2="1">رجوع للدرس</button></div>';
+      '<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center">' +
+      '<button type="button" class="atom-cta atom-cta--primary" data-back2="1">رجوع للدرس</button>' +
+      '<button type="button" class="atom-cta" data-reset2="1">ابدأ من جديد</button></div>' +
+      '<p class="a3-note">«ابدأ من جديد» بيمسح محاولاتك في الدرس ده ويفتحلك الكويز من الأول.</p></div>';
     var bb = document.querySelector('[data-back2]');
     if (bb) bb.addEventListener('click', function(){ go('#' + lesson.id); });
+    var rs = document.querySelector('[data-reset2]');
+    if (rs) rs.addEventListener('click', function(){ resetAttempts(lesson.id); render(); });
     return;
   }
   var tries = attempts(lesson.id);
+  var staleNote = staleAttempt(lesson.id) ? '<p class="a3-note">الأسئلة اتحدّثت، فمحاولاتك القديمة ما بتحسبش — عندك ' + num(ATT) + ' محاولات جداد.</p>' : '';
   stage().innerHTML = actHead(a,
+    staleNote +
     '<div class="atom-modes"><button type="button" class="atom-mode atom-mode--solo" data-start="1">' +
       '<span class="atom-mode-title">تحدي فردي</span>' +
       '<span class="atom-mode-sub">' + (tries ? 'محاولتك التانية' : 'محاولتك الأولى') + ' من ' + num(ATT) + '</span>' +
