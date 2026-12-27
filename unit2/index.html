@@ -480,6 +480,16 @@ function beep(ctx, freq, at, dur, type, vol){
   o.connect(g); g.connect(ctx.destination);
   o.start(at); o.stop(at + dur + 0.02);
 }
+function unlockAudio(){
+  try {
+    var Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return;
+    if (!AC) AC = new Ctor();
+    if (AC.state === 'suspended' && AC.resume) AC.resume();
+  } catch(e){}
+}
+document.addEventListener('pointerdown', unlockAudio, { once: true });
+document.addEventListener('touchstart', unlockAudio, { once: true });
 function sfx(kind){
   try {
     var Ctor = window.AudioContext || window.webkitAudioContext;
