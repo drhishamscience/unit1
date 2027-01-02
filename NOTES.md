@@ -134,3 +134,31 @@ GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the
 - Unit 1 AR (`index.html`), Unit 1 EN (`unit1-en/`) and prep-2 (`unit-prep2/`) shuffle each question's options at
   render, so the order stored in their Apps Script pools is not what students see. Those pools are still all
   answer-first; they only need touching if that shuffle is ever removed.
+
+
+## الوحدة الثالثة (2027-01-02)
+
+- New page `unit3/index.html` → https://drhishamscience.github.io/unit1/unit3/ — same build as unit2 (copied from
+  `unit2/index.html`, so the CSS, the act engine, the sounds, the locks and the attempts logic are identical).
+  Its extra CSS still uses the `u2-*` class names on purpose; do not rename them without editing the JS too.
+- Unit 3 of the ministry book: «الكائنات الحية تركيبها وعملياتها», 3 lessons (book pp. 62-85 of
+  `Science_Prep1_T1.pdf`):
+  | # | Arabic | lesson id |
+  |---|--------|-----------|
+  | 1 | الخلايا والحياة | `u3cells` |
+  | 2 | الصفات العامة للكائنات الحية | `u3traits` |
+  | 3 | الميكروبات | `u3microbes` |
+- Every lesson has 5 acts in the same shape as unit 2: notes, quiz (exam card, first), sim (5 steps), sort, rounds
+  (10). `window.BANK` has 30 questions per lesson, 4 of them `hard`, and the correct answer is balanced across the
+  4 option positions (8/8/7/7 per lesson). Question text in فصحى, `why` in Egyptian Arabic.
+- Storage keys: `unit3-done.v1`, `unit3-progress.v1`, `unit3-locks.v1`; `QSET_VERSION = 1`.
+- No Apps Script change was needed: `?view=exam&lesson=<new id>` answers `open:true` for a lesson id the server has
+  never seen, and `?view=lock&lesson=<id>&state=…` stores any id. So a new lesson is open until the teacher closes
+  it from the board.
+- `index.html` unit chooser now has a third card (`#upk-3` → `unit3/`). `board.html` knows the three unit-3 ids,
+  labels them «و٣ — …», and maps the three lesson titles to unit 3 (chip «و٣»).
+- Source of the content: the ministry book PDF
+  `https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory1/Term1/StudentBook/Science_Prep1_T1.pdf`
+  (scanned, 102 pages) OCR'd with `pdftoppm -r 130` + `tesseract -l ara`. Build script and content modules:
+  `build.py`, `content_l1.py`, `content_l2.py`, `content_l3.py` (kept in the build agent's workspace, regenerate
+  `unit3/index.html` from `unit2/index.html` with them).
