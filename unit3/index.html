@@ -198,6 +198,8 @@ function rawName(){ try { return (localStorage.getItem(NAME_KEY) || '').trim(); 
 function setName(v){ try { localStorage.setItem(NAME_KEY, String(v).trim().slice(0, 24)); } catch(e){} }
 function shuffle(a){ var x = a.slice(); for (var i = x.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = x[i]; x[i] = x[j]; x[j] = t; } return x; }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+/* نسخة من السؤال بترتيب اختيارات مقلوب عشوائي — الإجابة الصح فاضلة الأول في البيانات، والطالب بيشوف ترتيب مختلف */
+function shufQ(q){ var c = {}; for (var k in q) c[k] = q[k]; c.options = shuffle(q.options); return c; }
 /* يختار أسئلة الجولة: ٣ أسئلة تحدي + الباقي من بنك الدرس */
 function pickQuestions(bank){
   var hard = bank.filter(function(q){ return q.hard; });
@@ -511,7 +513,7 @@ function actQuiz(lesson, a, t){
     '<li>عندنا ' + num(a.bank.length) + ' سؤال في الدرس ده، والجولة بتختار منهم</li></ul>');
   document.querySelector('[data-start]').addEventListener('click', function(){
     if (!alive(t)) return;
-    var qs = pickQuestions(a.bank);
+    var qs = pickQuestions(a.bank).map(shufQ);
     var aid = uid();
     var name = rawName();
     var startedAt = Date.now();
@@ -618,6 +620,7 @@ function actSim(lesson, a, t){
   var i = 0;
   function draw(){
     var s = a.steps[i];
+    if (s.ask && !s.ask.__sh) { s.ask = shufQ(s.ask); s.ask.__sh = 1; }
     var vis = s.visual ? '<div class="u2-visual">' + s.visual + '</div>' : '';
     var q = s.ask ? '<div class="atom-question" style="margin-top:10px"><p class="atom-qtext">' + esc(s.ask.text) + '</p></div>' +
       '<div class="atom-options">' + s.ask.options.map(function(o, k){ return '<button type="button" class="atom-option" data-sopt="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div>' : '';
@@ -701,7 +704,7 @@ function actRounds(lesson, a, t){
       if (b) b.addEventListener('click', function(){ go('#' + lesson.id); });
       return;
     }
-    var r = rounds[i];
+    var r = shufQ(rounds[i]);
     stage().innerHTML = actHead(a) + '<div class="atom-question"><p class="atom-qcount">جولة ' + num(i + 1) + ' من ' + num(rounds.length) + '</p>' +
       '<p class="atom-qtext">' + esc(r.text) + '</p></div>' +
       '<div class="atom-options">' + r.options.map(function(o, k){ return '<button type="button" class="atom-option" data-ropt="' + k + '">' + esc(o) + '</button>'; }).join('') + '</div>' +
