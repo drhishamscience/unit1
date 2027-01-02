@@ -255,7 +255,8 @@ details summary { cursor: pointer; font-weight: 800; font-size: 13px; color: #3b
     function renderLocks() {
         var html = '';
         LESSON_ORDER.forEach(function (id) {
-            var open = state.locks[id] === true;
+            // درس لسه متسجلش على السيرفر (زي دروس الوحدة التالتة) بيتعامل إنه مفتوح، زي ما الطالب بيشوفه.
+            var open = state.locks[id] !== false;
             var asking = pending && pending.lesson === id;
             var action = '';
             if (asking) {
