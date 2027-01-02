@@ -126,15 +126,18 @@ GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the
 
 - Every question object is `{text, options:[4], answer:"<exact option text>", why}`. The answer is matched by
   string equality with one of the options, so reordering `options` never needs `answer` changed.
-- **Answers are first on purpose (2027-01-02).** The owner asked for the correct answer to sit in the first
-  option, «زي ما كانت». Every question in unit 1 (server `EXAMS` pools), unit 2 and unit 3 now has its answer at
-  index 0, and none of the three pages shuffles options at render — so students see it first. The 2026-12-26
-  balancing of unit 2 was reverted. Do not re-balance or add a render shuffle without asking him; if he ever wants
-  it, add a per-question shuffle where the options are rendered (`q.options.map` in `actQuiz`, `r.options.map` in
-  `actRounds`, `s.ask.options.map` in `actSim`).
-- Unit 1 AR (`index.html`), Unit 1 EN (`unit1-en/`) and prep-2 (`unit-prep2/`) shuffle each question's options at
-  render, so the order stored in their Apps Script pools is not what students see. Those pools are still all
-  answer-first; they only need touching if that shuffle is ever removed.
+- **Answer first in data, shuffled on screen (2027-01-02).** Every question in unit 1 (server `EXAMS` pools plus the
+  `atom` client bank `Cp`), unit 2 and unit 3 stores its correct answer at index 0. The owner then asked for the
+  options to be shuffled at display time, so all three pages now shuffle what the student sees and keep the stored
+  order untouched:
+  - unit 1: the quiz renders `wt.__ord` (a shuffled index array memoised on the question object) instead of
+    `wt.options`; the click handler still passes the original index, so scoring is unchanged. One patch, in the
+    minified bundle: search for `className:"atom-options"`.
+  - units 2/3: `shufQ(q)` copies the question and shuffles `options`; applied in `actQuiz` (`pickQuestions(...).map(shufQ)`),
+    `actRounds` (`shufQ(rounds[i])`) and `actSim` (once per step via `ask.__sh`).
+  Keep the answer at index 0 in new questions and let the render shuffle handle the rest.
+- All results were cleared on 2027-01-02 (74 attempts, 16 visits) so students start fresh on the shuffled version; the
+  CSV backup taken just before is with the build agent (`prep1-results-backup-2027-01-02.csv`).
 
 
 ## الوحدة الثالثة (2027-01-02)
