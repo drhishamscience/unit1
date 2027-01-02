@@ -126,11 +126,12 @@ GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the
 
 - Every question object is `{text, options:[4], answer:"<exact option text>", why}`. The answer is matched by
   string equality with one of the options, so reordering `options` never needs `answer` changed.
-- `unit2/index.html` renders options in the stored order (no shuffle), so the stored position is what the student
-  sees. On 2026-12-26 every one of its 120 questions (90 quiz-bank + 15 sim asks + 15 game rounds) had the correct
-  answer first; they are now balanced (banks 8/8/7/7 per lesson, asks and rounds spread the same way), and lesson 2
-  (`u2magnet`) got 30 fresh bank questions. Keep new questions balanced across أ/ب/ج/د; never append a run of
-  answer-first questions there.
+- **Answers are first on purpose (2027-01-02).** The owner asked for the correct answer to sit in the first
+  option, «زي ما كانت». Every question in unit 1 (server `EXAMS` pools), unit 2 and unit 3 now has its answer at
+  index 0, and none of the three pages shuffles options at render — so students see it first. The 2026-12-26
+  balancing of unit 2 was reverted. Do not re-balance or add a render shuffle without asking him; if he ever wants
+  it, add a per-question shuffle where the options are rendered (`q.options.map` in `actQuiz`, `r.options.map` in
+  `actRounds`, `s.ask.options.map` in `actSim`).
 - Unit 1 AR (`index.html`), Unit 1 EN (`unit1-en/`) and prep-2 (`unit-prep2/`) shuffle each question's options at
   render, so the order stored in their Apps Script pools is not what students see. Those pools are still all
   answer-first; they only need touching if that shuffle is ever removed.
@@ -162,3 +163,12 @@ GitHub upload input. Chunk files: `chunk1.js`, `chunk2.js`, `assemble.js` in the
   (scanned, 102 pages) OCR'd with `pdftoppm -r 130` + `tesseract -l ara`. Build script and content modules:
   `build.py`, `content_l1.py`, `content_l2.py`, `content_l3.py` (kept in the build agent's workspace, regenerate
   `unit3/index.html` from `unit2/index.html` with them).
+
+## 2027-01-02 (later)
+
+- Lock control fixed for the new lessons: `EXAM_LESSONS` in the AR Apps Script now also lists `u3cells`, `u3traits`,
+  `u3microbes`; published as deployment version 29 on the same `/exec` id. `setExamState_` throws for a lesson id it
+  does not know, so any future unit needs its ids added there before the board's toggle works for it.
+- All three units' questions were reviewed against the ministry book on 2027-01-02: unit 1 pools (table/matter/bonds,
+  30 each), unit 1 lesson-1 (`atom`) client bank (30, inside the minified bundle, array `Cp`), unit 2 (150), unit 3
+  (135). No wrong answers were found.
